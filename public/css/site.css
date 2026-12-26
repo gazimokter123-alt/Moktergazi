@@ -123,12 +123,21 @@ summary>.ic{color:#64748b;transition:transform .2s}[open]>summary>.ic{transform:
 .fold li::before{content:counter(n,bengali);position:absolute;left:0;top:11px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--em0);color:var(--em7);font-weight:700;font-size:15px}
 
 .hint{font-size:13.5px;color:var(--soft)}
-form+.hint{margin-top:12px;text-align:center}
+form+.hint,.fold .hint{margin-top:12px;text-align:center}
+.dob{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:0 8px;border:0;margin:0;padding:0}
+.dob legend{padding:0;font-weight:600;font-size:14.5px;color:#334155}
+.dob select{padding-inline:10px}
+.fold form{padding:4px 0}.fold .hint{padding-bottom:16px}
+#find-result:not(:empty){margin-top:14px}
+#find-result p{padding:12px 14px;font-weight:600;border-radius:12px}
+.hit{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px;border:1.5px solid var(--em5);border-radius:16px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.5;text-align:left;cursor:pointer}
+.hit span:last-child{flex:1}.hit b{display:block}.hit small{display:block;font-size:14px;color:var(--soft)}
 .trap{position:absolute;left:-9999px}
 #problem-result{padding:12px 14px;font-weight:600;border-radius:12px}
 .ok{background:var(--em1);color:var(--em9)}.bad{background:#fff1f2;color:var(--red)}
 .paper{margin:18px 14px 0}
 .paper canvas,.paper img{width:100%;height:auto;border-radius:18px;box-shadow:var(--shadow)}
+#slip-done{scroll-margin-top:80px}
 #slip-done>p{margin-top:12px}
 
 footer{max-width:600px;margin:auto;text-align:center;font-size:14px;color:var(--soft);padding:28px 16px calc(120px + env(safe-area-inset-bottom))}

@@ -41,7 +41,7 @@
         <span class="mark" data-symbol><svg class="ic" aria-hidden="true"><use href="#i-seal"/></svg></span>
       </div>
       <p class="slogan" data-need="slogan" data-t="slogan"></p>
-      <p class="go"><a class="btn light" href="#slip"><svg class="ic" aria-hidden="true"><use href="#i-slip"/></svg>ভোটার স্লিপ বানান</a><a class="btn glass" id="call" href="#problem"><svg class="ic" aria-hidden="true"><use href="#i-horn"/></svg><span>সমস্যা জানান</span></a></p>
+      <p class="go"><a class="btn light" href="#slip"><svg class="ic" aria-hidden="true"><use href="#i-slip"/></svg>ভোটার স্লিপ খুঁজুন</a><a class="btn glass" id="call" href="#problem"><svg class="ic" aria-hidden="true"><use href="#i-horn"/></svg><span>সমস্যা জানান</span></a></p>
       <div class="count" data-need="date">
         <h2 id="clock-title"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>ভোটের বাকি</span></h2>
         <div id="clock" role="timer"><p><b id="c-d"></b>দিন</p><p><b id="c-h"></b>ঘণ্টা</p><p><b id="c-m"></b>মিনিট</p><p><b id="c-s"></b>সেকেন্ড</p></div>
@@ -116,11 +116,27 @@
   <section class="view" id="slip" hidden>
     <div class="page-hero">
       <span class="bubble glass"><svg class="ic" aria-hidden="true"><use href="#i-slip"/></svg></span>
-      <h1 tabindex="-1">ভোটার স্লিপ বানান</h1>
-      <p>ভোটকেন্দ্রে নাম দ্রুত খুঁজে পেতে স্লিপটি সঙ্গে রাখুন</p>
+      <h1 tabindex="-1">ভোটার স্লিপ খুঁজুন</h1>
+      <p>নাম ও জন্মতারিখ দিয়ে নিজের ক্রমিক নম্বর জেনে নিন</p>
     </div>
     <div class="card over">
+      <form id="find-form" autocomplete="off" novalidate>
+        <label class="full">ভোটারের নাম (বাংলায়) অথবা ভোটার নম্বর<input id="f-query" name="query" maxlength="60"></label>
+        <fieldset class="full dob"><legend>জন্মতারিখ</legend>
+          <select id="f-day" aria-label="দিন"><option value="">দিন</option></select>
+          <select id="f-month" aria-label="মাস"><option value="">মাস</option></select>
+          <select id="f-year" aria-label="বছর"><option value="">বছর</option></select>
+        </fieldset>
+        <button class="btn full">স্লিপ খুঁজুন</button>
+      </form>
+      <p class="hint">ভোটার তালিকায় যেমন আছে তেমন জন্মতারিখ দিন। যা লিখবেন তা শুধু তালিকায় মেলাতে লাগে, আমরা জমা রাখি না।</p>
+      <div id="find-result" role="status"></div>
+    </div>
+    <div class="stack">
+      <details class="fold" id="manual">
+        <summary><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-slip"/></svg></span><span><small>তালিকায় না পেলে</small><b>নিজে লিখে স্লিপ বানান</b></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary>
 <form id="slip-form" autocomplete="off">
+<input type="hidden" name="sex"><input type="hidden" name="area">
       <label class="full">ভোটারের নাম<input id="s-name" name="name" required maxlength="60"></label>
       <label>ভোটার নম্বর<input id="s-voter" name="voter" inputmode="numeric" maxlength="20"></label>
       <label>ক্রমিক নম্বর<input id="s-serial" name="serial" inputmode="numeric" maxlength="8"></label>
@@ -130,10 +146,11 @@
       <p class="hint full">এনআইডি নম্বর দেবেন না, এর দরকার নেই। ভোটার নম্বর ও কেন্দ্র না জানলে নির্বাচন কমিশনের হটলাইন ১০৫-এ ফোন করুন।</p>
       <button class="btn full">স্লিপ তৈরি করুন</button>
     </form>
-      <p class="hint">আপনার লেখা তথ্য শুধু আপনার ফোনেই থাকে, আমাদের কাছে আসে না।</p>
+        <p class="hint">এই ঘরগুলোর লেখা শুধু আপনার ফোনেই থাকে, আমাদের কাছে আসে না।</p>
+      </details>
     </div>
     <div class="paper">
-      <canvas id="slip-canvas" width="1200" height="900" role="img" aria-label="আপনার ভোটার স্লিপের নমুনা"></canvas>
+      <canvas id="slip-canvas" width="1200" height="900" hidden role="img" aria-label="আপনার ভোটার স্লিপের নমুনা"></canvas>
       <div id="slip-done" hidden>
         <img id="slip-img" alt="তৈরি করা ভোটার স্লিপ">
         <p>স্লিপ তৈরি। ছবিটি চেপে ধরে রাখলে ফোনে সেভ করা যাবে।</p>

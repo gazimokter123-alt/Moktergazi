@@ -156,18 +156,68 @@ for (const key of ['photo', 'symbolImage']) if (site[key]) {
   const img = h('img', { crossOrigin: 'anonymous', src: `${site[key]}?slip` });
   img.decode().then(() => { art[key] = img; redraw(); }, () => {});
 }
-slipForm.addEventListener('input', () => { redraw(); canvas.hidden = false; $('#slip-done').hidden = true; });
+slipForm.addEventListener('input', (e) => {
+  // তালিকা থেকে বসানো তথ্য হাতে বদলালে তালিকার বাকি তথ্য আর তাঁর নয়
+  if (['name', 'voter', 'serial', 'ward'].includes(e.target.name)) slipForm.elements.sex.value = slipForm.elements.area.value = '';
+  redraw(); canvas.hidden = false; $('#slip-done').hidden = true; });
 document.fonts.load('700 40px "Noto Sans Bengali"', 'ভোটার').then(() => document.fonts.ready).finally(redraw);
 redraw();
-slipForm.addEventListener('submit', (e) => {
-  e.preventDefault();
+const makeSlip = () => {
   redraw();
   const url = canvas.toDataURL('image/png');
   $('#slip-img').src = url;
   $('#slip-save').href = url;
   canvas.hidden = true;
   $('#slip-done').hidden = false;
-  $('#slip-done').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  $('#slip-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+slipForm.addEventListener('submit', (e) => { e.preventDefault(); makeSlip(); });
+
+// ভোটার তালিকায় খোঁজা: জন্মতারিখের সাথে নাম বা ভোটার নম্বর মিললে শুধু সেই ভোটারের তথ্য আসে
+const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+for (let i = 1; i <= 31; i++) $('#f-day').append(h('option', { value: i }, bn(i)));
+MONTHS.forEach((name, i) => $('#f-month').append(h('option', { value: i + 1 }, name)));
+for (let y = 2009; y >= 1900; y--) $('#f-year').append(h('option', { value: y }, bn(y)));
+
+const findOut = $('#find-result');
+const tell = (text) => findOut.replaceChildren(h('p', { className: 'bad' }, text));
+const useVoter = (v) => {
+  slipForm.reset();
+  const values = { name: v.name, voter: bn(v.voter), serial: bn(v.serial), ward: v.ward, centre: v.centre ?? '', sex: v.sex, area: v.area };
+  for (const [key, value] of Object.entries(values)) slipForm.elements[key].value = value;
+  makeSlip();
+};
+$('#find-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const query = $('#f-query').value.trim();
+  const [y, m, d] = ['#f-year', '#f-month', '#f-day'].map((sel) => $(sel).value.padStart(2, '0'));
+  if (!query) return tell('নাম অথবা ভোটার নম্বর লিখুন।');
+  if (/[a-z]/i.test(query)) return tell('নামটি বাংলায় লিখুন।');
+  const day = new Date(`${y}-${m}-${d}T00:00:00Z`);
+  if (Number.isNaN(+day) || day.getUTCDate() !== +d) return tell('জন্মতারিখের দিন, মাস ও বছর ঠিকমতো বেছে নিন।');
+  const btn = $('button', e.target);
+  btn.disabled = true;
+  findOut.replaceChildren();
+  $('#slip-done').hidden = canvas.hidden = true;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/find_voter`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_dob: `${y}-${m}-${d}`, p_query: query }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.message);
+    if (!body.found.length) {
+      const wards = body.no_male?.map(bn).join(', ');
+      return tell(`তালিকায় পাওয়া যায়নি। নামের বানান ও জন্মতারিখ মিলিয়ে আবার দেখুন।${wards ? ` ${wards} নং ওয়ার্ডের পুরুষ ভোটারদের তালিকা এখনো যোগ হয়নি।` : ''}`);
+    }
+    findOut.replaceChildren(...body.found.map((v) => h('button', { type: 'button', className: 'hit', onclick: () => useVoter(v) },
+      h('span', { className: 'bubble' }, icon('user')),
+      h('span', {}, h('b', {}, v.name), h('small', {}, `ক্রমিক ${bn(v.serial)}, ${bn(v.ward)} নং ওয়ার্ড`), h('small', {}, 'স্লিপ দেখতে চাপুন')))));
+    if (body.found.length === 1) useVoter(body.found[0]);
+  } catch (err) {
+    tell(err.message === 'too_many' ? 'অনেকবার খোঁজা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।' : 'খোঁজা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
+  } finally { btn.disabled = false; }
 });
 $('#slip-print').addEventListener('click', () => window.print());
 

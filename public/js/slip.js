@@ -63,8 +63,8 @@ export function drawSlip(canvas, d, site, art = {}) {
   cell('ভোটারের নাম', d.name, 56, 340, 690);
   cell('ওয়ার্ড', d.ward && `${bn(d.ward)} নং`, 800, 340, 344);
   cell('ভোটার নম্বর', num(d.voter), 56, 476, 690);
-  cell('ক্রমিক নম্বর', num(d.serial), 800, 476, 344, '#be123c');
-  cell('ভোটকেন্দ্র', d.centre, 56, 612, 690);
+  cell('ক্রমিক নম্বর', `${num(d.serial)}${d.serial && d.sex ? (d.sex === 'm' ? ' (পুরুষ)' : ' (মহিলা)') : ''}`, 800, 476, 344, '#be123c');
+  cell(!d.centre && d.area ? 'ভোটার এলাকা' : 'ভোটকেন্দ্র', d.centre || d.area, 56, 612, 690);
   cell('কক্ষ নম্বর', num(d.room), 800, 612, 344);
 
   c.fillStyle = '#ecfdf5';
