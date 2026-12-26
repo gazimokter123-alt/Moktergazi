@@ -3,7 +3,7 @@
 কোনো build লাগে না। Vercel সরাসরি `public/` ফোল্ডারটি দেখায়।
 
 - **লেখা, তারিখ, ছবি:** `public/js/content.js`। ছবি রাখুন `public/img/` ফোল্ডারে। সব তথ্য বসলে `draft: false` করুন।
-- **ডাটাবেস:** Supabase SQL Editor-এ `supabase/migrations/0001_problems.sql` চালান, তারপর `public/js/config.js`-এ প্রজেক্ট URL ও publishable key বসান।
+- **ডাটাবেস:** `supabase/migrations/0001_problems.sql` Supabase প্রজেক্ট `wdbogvvenshulogiyhln`-এ চালানো হয়েছে। প্রজেক্ট URL ও publishable key আছে `public/js/config.js`-এ।
 - **সমস্যার তালিকা দেখা:** `/admin`। Supabase Authentication-এ একজন ব্যবহারকারী যোগ করে `insert into public.site_admins values ('<user id>');` চালান। Authentication-এ নতুন sign-up বন্ধ রাখুন।
 - **নিজের কম্পিউটারে দেখা:** `npx serve public`
 
