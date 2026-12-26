@@ -71,8 +71,12 @@
 
     <form class="tab" id="t-gallery" data-save>
       <p class="full">প্রচারণার ছবি দিন, সর্বোচ্চ ২৪টি। প্রথম চারটি হোম পাতায় দেখাবে।</p>
-      <div class="full" id="shots"></div>
-      <label class="btn alt full file">ছবি যোগ করুন<input type="file" accept="image/*" multiple id="shot-add"></label>
+      <div class="full shots" data-shots="gallery" data-max="24"></div>
+      <label class="btn alt full file">ছবি যোগ করুন<input type="file" accept="image/*" multiple data-add="gallery"></label>
+      <h3 class="full">আন্দোলন ও ত্যাগ পাতার ছবি</h3>
+      <p class="full meta">সর্বোচ্চ ৬০টি ছবি। ছবিগুলো ঐ পাতায় লেখার নিচে দেখাবে।</p>
+      <div class="full shots" data-shots="strugglePhotos" data-max="60"></div>
+      <label class="btn alt full file">ছবি যোগ করুন<input type="file" accept="image/*" multiple data-add="strugglePhotos"></label>
       <button class="btn full">সেভ করুন</button>
     </form>
 

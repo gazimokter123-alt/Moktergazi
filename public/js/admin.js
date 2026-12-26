@@ -155,7 +155,7 @@ function fill(data) {
   $('#sample-note').hidden = site.hasPledges;
   showPic('photo', data.photo);
   showPic('symbolImage', data.symbolImage);
-  $('#shots').replaceChildren(...site.gallery.map(shot));
+  for (const box of document.querySelectorAll('[data-shots]')) box.replaceChildren(...site[box.dataset.shots].map(shot));
 }
 
 for (const form of document.querySelectorAll('[data-save]')) form.addEventListener('submit', async (e) => {
@@ -165,7 +165,7 @@ for (const form of document.querySelectorAll('[data-save]')) form.addEventListen
   for (const box of form.querySelectorAll('[data-rows]'))
     patch[box.dataset.rows] = [...box.querySelectorAll('.row')]
       .map((r) => [$('input', r).value.trim(), $('textarea', r).value.trim()]).filter(([a, b]) => a || b);
-  if (form.id === 't-gallery') patch.gallery = [...$('#shots').querySelectorAll('img')].map((img) => img.src);
+  for (const box of form.querySelectorAll('[data-shots]')) patch[box.dataset.shots] = [...box.querySelectorAll('img')].map((img) => img.src);
   if (form.id === 't-main') Object.assign(patch, pics);
   const btn = $('button.full', form);
   btn.disabled = true;
@@ -205,16 +205,16 @@ for (const box of document.querySelectorAll('[data-pic]')) {
     } catch (err) { msg(err.message, true); }
   });
 }
-$('#shot-add').addEventListener('change', async (e) => {
-  const input = e.target;
+for (const input of document.querySelectorAll('[data-add]')) input.addEventListener('change', async () => {
+  const box = $(`[data-shots=${input.dataset.add}]`);
   const files = [...input.files];
   input.value = '';
-  if ($('#shots').children.length + files.length > 24) return msg('সর্বোচ্চ ২৪টি ছবি রাখা যায়।', true);
+  if (box.children.length + files.length > +box.dataset.max) return msg(`সর্বোচ্চ ${bn(box.dataset.max)}টি ছবি রাখা যায়।`, true);
   input.disabled = true;
   try {
     for (const [i, file] of files.entries()) {
       msg(`ছবি উঠছে: ${bn(i + 1)}/${bn(files.length)}`);
-      $('#shots').append(shot(await upload(file, 'gallery')));
+      box.append(shot(await upload(file, 'gallery')));
     }
     if (files.length) msg('ছবি উঠেছে। এখন "সেভ করুন" চাপুন।');
   } catch (err) { msg(err.message, true); } finally { input.disabled = false; }

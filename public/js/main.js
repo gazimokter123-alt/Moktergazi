@@ -53,6 +53,7 @@ $('#pledge-note').hidden = site.hasPledges;
 
 const tile = (src) => h('a', { href: src, target: '_blank', rel: 'noopener' }, h('img', { src, alt: 'প্রচারণার ছবি', loading: 'lazy' }));
 const empty = () => h('span', { className: 'spot' }, 'ছবি বসবে');
+$('#struggle-photos').append(...site.strugglePhotos.map(tile));
 const shots = site.gallery;
 $('#gallery-all').append(...(shots.length ? shots.map(tile) : [1, 2, 3, 4].map(empty)));
 $('#gallery-few').append(...(shots.length ? shots.slice(0, 4).map(tile) : [1, 2, 3, 4].map(empty)));
@@ -70,7 +71,8 @@ const has = {
   date: site.hasDate,
   pledges: site.hasPledges && site.pledges.length,
   gallery: shots.length,
-  struggle: site.struggle.some(([, text]) => text),
+  strugglePhotos: site.strugglePhotos.length,
+  struggle: site.struggle.some(([, text]) => text) || site.strugglePhotos.length,
   slip: true,
   guide: true,
   problem: true,
