@@ -211,6 +211,24 @@
     </div>
   </section>
 
+  <section class="view" id="frame" hidden>
+    <div class="page-hero">
+      <span class="bubble glass"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>
+      <h1 tabindex="-1">প্রোফাইল ফ্রেম</h1>
+      <p>নিজের ছবি দিন, ফ্রেমসহ ছবি নামিয়ে নিন</p>
+    </div>
+    <div class="paper">
+      <canvas id="frame-canvas" width="1080" height="1080" role="img" aria-label="ফ্রেমসহ আপনার ছবির নমুনা"></canvas>
+      <label class="btn" id="frame-pick"><span>ছবি বাছুন</span><input type="file" accept="image/*"></label>
+      <div id="frame-tools" hidden>
+        <label>ছবি ছোট বা বড় করুন<input type="range" id="frame-zoom" min="1" max="4" step="any" value="1"></label>
+        <p class="hint">ছবির ওপর দুই আঙুল দিয়ে বড়-ছোট করুন, টেনে ডানে-বামে সরান।</p>
+        <p class="go two"><button type="button" class="btn alt" id="frame-share">শেয়ার</button><a class="btn" id="frame-save" download="moktar-gazi-frame.jpg">ডাউনলোড</a></p>
+      </div>
+      <p id="frame-note" class="hint" role="status">আপনার ছবি শুধু এই ফোনেই থাকে, কোথাও পাঠানো হয় না।</p>
+    </div>
+  </section>
+
   <section class="view" id="developer" hidden>
     <div class="page-hero">
       <span class="bubble glass"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span>
@@ -268,6 +286,7 @@
     <a href="#gallery" data-need="gallery"><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>ফটো গ্যালারি</a>
     <a href="#slip"><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-slip"/></svg></span>ভোটার স্লিপ</a>
     <a href="#problem"><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-horn"/></svg></span>সমস্যা জানান</a>
+    <a href="#frame"><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>প্রোফাইল ফ্রেম</a>
     <a href="#developer"><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span>ডেভেলপার</a>
     <button type="button" data-share><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></span><span>শেয়ার করুন</span></button>
   </div>

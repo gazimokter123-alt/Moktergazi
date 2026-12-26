@@ -169,4 +169,8 @@ nav [aria-current]{background:var(--em0);color:var(--em7)}nav .mid[aria-current]
 #dev-logos .phone{background:#25d366}#dev-logos .fb{background:#1877f2}#dev-logos .flag{background:#f97316}
 #dev-logos .ic{width:24px;height:24px}#dev-logos .phone .ic,#dev-logos .fb .ic{fill:currentColor;stroke:none}
 .story{white-space:pre-line;overflow-wrap:anywhere;padding:12px 0 18px;border-top:1px solid #edf1f5}.wide{width:100%}
+#frame-canvas.on{touch-action:none;cursor:grab}
+#frame-pick{position:relative;width:100%;margin-top:14px}#frame-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}#frame-pick:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#frame-tools label{display:block;margin-top:14px;font-weight:600}#frame-zoom{display:block;width:100%;height:36px;margin:0;padding:0;accent-color:var(--em7)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media print{html,body{height:100%;overflow:hidden}body *{visibility:hidden}#slip-img{visibility:visible;position:fixed;inset:0 auto auto 0;width:140mm;box-shadow:none}}

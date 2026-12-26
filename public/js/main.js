@@ -3,6 +3,7 @@ import { loadSite } from './site.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { $, bn, latin, h, CATEGORIES, longDate, shortDate } from './util.js';
 import { drawSlip } from './slip.js';
+import { startFrame } from './frame.js';
 
 const { site, state, published } = await loadSite();
 document.body.classList.remove('loading');
@@ -76,6 +77,7 @@ if (shots.length > 4) {
 // প্রকাশিত সাইটে খালি বা নমুনা অংশ দেখানো হয় না
 const has = {
   developer: true,
+  frame: true,
   voter: true,
   ...site,
   date: site.hasDate,
@@ -306,6 +308,7 @@ $('#find-form').addEventListener('submit', async (e) => {
     tell(findError(err));
   } finally { btn.disabled = false; }
 });
+startFrame(site);
 $('#slip-print').addEventListener('click', () => window.print());
 
 // সমস্যা জানান
