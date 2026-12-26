@@ -65,7 +65,6 @@ const has = {
   voter: true,
   ...site,
   date: site.hasDate,
-  anySymbol: site.symbol,
   pledges: site.hasPledges && site.pledges.length,
   gallery: shots.length,
   slip: true,
@@ -75,7 +74,7 @@ const has = {
 };
 const missing = (key) => published && !has[key];
 for (const el of document.querySelectorAll('[data-need]')) if (missing(el.dataset.need)) el.hidden = true;
-$('.badge').hidden = !site.symbolImage;
+if (site.symbol) $('#vote-for').replaceChildren(h('small', {}, 'ভোট দিন'), h('b', {}, site.symbol), h('small', {}, 'প্রতীকে'));
 
 // প্রতিটি অংশ আলাদা পাতার মতো খোলে, ঠিকানা #slip, #guide ইত্যাদি
 const sheet = $('#sheet');

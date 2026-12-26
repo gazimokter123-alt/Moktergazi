@@ -27,7 +27,7 @@ main,.bar{max-width:600px;margin:auto}
 .who p{font-size:14px;color:var(--em1)}
 .who h1{font-size:clamp(30px,8.6vw,42px);font-weight:800;line-height:1.25;margin:2px 0 10px;overflow-wrap:anywhere}
 .photo{position:relative;flex:none;width:clamp(104px,30vw,158px)}
-.photo svg:not(.ic),.photo>div,.photo img:not(.badge img){display:block;width:100%;aspect-ratio:128/156;object-fit:cover;border-radius:28px;overflow:hidden}
+.photo svg:not(.ic,.vote),.photo>div,.photo img:not(.badge img){display:block;width:100%;aspect-ratio:128/156;object-fit:cover;border-radius:28px;overflow:hidden}
 .photo>div,.page-hero .photo{box-shadow:0 0 0 4px #ffffffe6,0 24px 60px -20px #022c22;border-radius:28px}
 .badge{position:absolute;right:-12px;bottom:-12px;width:56px;height:56px;padding:6px;border:3px solid var(--gold);border-radius:50%;background:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -35,7 +35,8 @@ main,.bar{max-width:600px;margin:auto}
 .vote-for{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:14px 16px 14px 20px;border:1px solid #fff3;border-radius:24px;background:linear-gradient(135deg,#ffffff29,#ffffff0f)}
 .vote-for small{display:block;font-size:13.5px;color:var(--em1)}
 .vote-for b{display:block;font-size:clamp(26px,8vw,38px);line-height:1.3;overflow-wrap:anywhere}
-.vote-for .mark{width:76px;height:76px;padding:8px;border-radius:20px}.vote-for .ic{width:40px;height:40px}
+.vote-for .wait{font-size:clamp(18px,5.6vw,32px);line-height:1.45}.vote{display:block;width:100%;height:100%}
+.vote-for .mark{flex:none;width:76px;height:76px;padding:8px;border-radius:20px}.vote-for .ic{width:40px;height:40px}
 .slogan{text-align:center;margin-top:16px;font-weight:500}
 .go{display:flex;gap:10px;margin-top:18px}.go>*{flex:1}
 .btn.light{background:#fff;color:var(--em9)}
