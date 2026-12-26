@@ -40,6 +40,9 @@ for (const group of ['personal', 'political', 'social']) {
   $(`#${group}`).append(...rows.map(([term, value]) => h('div', {}, h('dt', {}, term), h('dd', {}, value || blank('তথ্য বসবে')))));
   $(`#${group}`).parentElement.hidden = !rows.length;
 }
+$('#struggle-list').append(...site.struggle.filter(([, text]) => text).map(([title, text], i) => h('details', { className: 'fold', open: i === 0 },
+  h('summary', {}, h('span', { className: 'bubble' }, bn(i + 1)), h('span', {}, h('b', {}, title)), icon('down')),
+  h('p', { className: 'story' }, text))));
 const pledges = site.pledges.map(([title, text]) => [title, text.split('\n').map((line) => line.trim()).filter(Boolean)]);
 $('#pledge-list').append(...pledges.map(([title, lines], i) => h('details', { className: 'fold', open: i === 0 },
   h('summary', {}, h('span', { className: 'bubble' }, bn(i + 1)), h('span', {}, h('b', {}, title)), icon('down')),
@@ -67,6 +70,7 @@ const has = {
   date: site.hasDate,
   pledges: site.hasPledges && site.pledges.length,
   gallery: shots.length,
+  struggle: site.struggle.some(([, text]) => text),
   slip: true,
   guide: true,
   problem: true,

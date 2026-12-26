@@ -156,4 +156,5 @@ nav [aria-current]{background:var(--em0);color:var(--em7)}nav .mid[aria-current]
 #sheet-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#f1f5f9;color:var(--ink);cursor:pointer}
 .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .menu>*{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border:1px solid var(--line);border-radius:16px;background:#f8fafc;color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.4;text-align:center;text-decoration:none;cursor:pointer}
+.story{white-space:pre-line;overflow-wrap:anywhere;padding:12px 0 18px;border-top:1px solid #edf1f5}.wide{width:100%}
 @media print{html,body{height:100%;overflow:hidden}body *{visibility:hidden}#slip-img{visibility:visible;position:fixed;inset:0 auto auto 0;width:140mm;box-shadow:none}}
