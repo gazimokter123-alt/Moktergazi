@@ -92,7 +92,7 @@ export const startProblem = () => {
     tell('');
     showFiles();
     btn.textContent = 'সমস্যা পাঠান';
-    say(`আপনার সমস্যা পৌঁছেছে। রসিদ নম্বর: ${code}`, true);
+    say(`আপনার সমস্যা পৌঁছেছে। রসিদ নম্বর: ${code}। নম্বরটি লিখে রাখুন। "আরও" মেনুর "সমস্যার সমাধান" পাতায় এটি দিয়ে অবস্থা দেখতে পারবেন।`, true);
   };
   const sendFiles = async () => {
     files.forEach((f, i) => { f.slot ??= i + 1; });

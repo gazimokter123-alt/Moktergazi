@@ -5,6 +5,7 @@ import { $, bn, latin, h, CATEGORIES, longDate, shortDate } from './util.js';
 import { drawSlip } from './slip.js';
 import { startFrame } from './frame.js';
 import { startProblem } from './problem.js';
+import { startStatus } from './status.js';
 
 const { site, state, published } = await loadSite();
 document.body.classList.remove('loading');
@@ -79,6 +80,7 @@ if (shots.length > 4) {
 const has = {
   developer: true,
   frame: true,
+  solution: true,
   voter: true,
   ...site,
   date: site.hasDate,
@@ -313,3 +315,4 @@ startFrame(site);
 $('#slip-print').addEventListener('click', () => window.print());
 
 startProblem();
+startStatus();
