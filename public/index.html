@@ -152,17 +152,20 @@
     </div>
     <div class="paper">
       <canvas id="slip-canvas" width="1200" height="900" hidden role="img" aria-label="আপনার ভোটার স্লিপের নমুনা"></canvas>
-      <div id="slip-done" hidden>
-        <div id="slip-info" hidden>
-          <h2 tabindex="-1">ভোটারের বিস্তারিত</h2>
-          <dl class="cells"></dl>
-        </div>
-        <img id="slip-img" alt="তৈরি করা ভোটার স্লিপ">
-        <p>স্লিপ তৈরি। ছবিটি চেপে ধরে রাখলে ফোনে সেভ করা যাবে।</p>
-        <p class="go acts"><button type="button" class="btn alt" id="slip-print">প্রিন্ট</button><button type="button" class="btn alt" id="slip-share">শেয়ার</button><a class="btn" id="slip-save" download="voter-slip.png">ডাউনলোড</a></p>
-        <p id="share-note" class="hint" role="status"></p>
-        <button type="button" class="btn alt" id="slip-back" hidden>ফলাফলে ফিরে যান</button>
-      </div>
+    </div>
+  </section>
+
+  <section class="view" id="voter" hidden>
+    <div class="page-hero">
+      <span class="bubble glass"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
+      <h1 tabindex="-1">ভোটারের বিস্তারিত</h1>
+    </div>
+    <div class="paper">
+      <dl class="cells" id="slip-info"></dl>
+      <img id="slip-img" alt="তৈরি করা ভোটার স্লিপ">
+      <p class="go acts"><button type="button" class="btn alt" id="slip-print">প্রিন্ট</button><button type="button" class="btn alt" id="slip-share">শেয়ার</button><a class="btn" id="slip-save" download="voter-slip.png">ডাউনলোড</a></p>
+      <p id="share-note" class="hint" role="status"></p>
+      <a class="btn alt" id="slip-back" href="#slip">আগের পাতায় ফিরে যান</a>
     </div>
   </section>
 

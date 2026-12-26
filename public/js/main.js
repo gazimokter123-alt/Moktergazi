@@ -62,6 +62,7 @@ if (shots.length > 4) {
 
 // প্রকাশিত সাইটে খালি বা নমুনা অংশ দেখানো হয় না
 const has = {
+  voter: true,
   ...site,
   date: site.hasDate,
   anySymbol: site.symbol,
@@ -79,16 +80,24 @@ $('.badge').hidden = !site.symbolImage;
 // প্রতিটি অংশ আলাদা পাতার মতো খোলে, ঠিকানা #slip, #guide ইত্যাদি
 const sheet = $('#sheet');
 const views = [...document.querySelectorAll('.view')];
+let slipReady = false; // স্লিপ তৈরি হলে তবেই #voter পাতা খোলে
+let resultsAt = 0;
 const show = (moved) => {
+  if (location.hash === '#voter' && !slipReady) history.replaceState(null, '', '#slip');
   const id = location.hash.slice(1);
+  const fromVoter = !$('#voter').hidden;
   const view = views.find((v) => v.id === id && !missing(id)) ?? views[0];
   for (const v of views) v.hidden = v !== view;
+  const tab = view.id === 'voter' ? 'slip' : view.id;
   $('#back').hidden = view === views[0];
-  $('header .pill').hidden = view.id === 'slip';
-  for (const a of document.querySelectorAll('nav a')) a.hash === `#${view.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  $('#back').href = view.id === 'voter' ? '#slip' : '#top';
+  $('#back').ariaLabel = view.id === 'voter' ? 'খোঁজার পাতায় ফিরুন' : 'হোমে ফিরুন';
+  $('header .pill').hidden = tab === 'slip';
+  for (const a of document.querySelectorAll('nav a')) a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   sheet.close();
   if (!moved) return;
-  scrollTo(0, 0);
+  // ভোটারের পাতা থেকে ফিরলে ফলাফলের আগের জায়গাতেই থাকে
+  scrollTo(0, fromVoter && view.id === 'slip' ? resultsAt : 0);
   $('h1', view).focus({ preventScroll: true });
 };
 addEventListener('hashchange', () => show(true));
@@ -159,7 +168,7 @@ for (const key of ['photo', 'symbolImage']) if (site[key]) {
 slipForm.addEventListener('input', (e) => {
   // তালিকা থেকে বসানো তথ্য হাতে বদলালে তালিকার বাকি তথ্য আর তাঁর নয়
   if (['name', 'voter', 'serial', 'ward'].includes(e.target.name)) for (const key of ['sex', 'area', 'father', 'mother']) slipForm.elements[key].value = '';
-  redraw(); canvas.hidden = false; $('#slip-done').hidden = true; });
+  redraw(); canvas.hidden = false; });
 document.fonts.load('700 40px "Noto Sans Bengali"', 'ভোটার').then(() => document.fonts.ready).finally(redraw);
 redraw();
 let slipFile;
@@ -169,17 +178,18 @@ const makeSlip = (info = []) => {
   // শেয়ারের ফাইল আগেই তৈরি রাখি, কারণ ফোন শুধু চাপের সাথে সাথেই শেয়ার খুলতে দেয়
   slipFile = null;
   canvas.toBlob((blob) => { if (blob) slipFile = new File([blob], 'voter-slip.png', { type: 'image/png' }); }, 'image/png');
-  $('#slip-info').hidden = $('#slip-back').hidden = !info.length;
-  $('#slip-info dl').replaceChildren(...info.map(([label, value]) => h('div', {}, h('dt', {}, label), h('dd', {}, value))));
+  $('#slip-info').hidden = !info.length;
+  $('#voter h1').textContent = info.length ? 'ভোটারের বিস্তারিত' : 'আপনার ভোটার স্লিপ';
+  $('#slip-info').replaceChildren(...info.map(([label, value]) => h('div', {}, h('dt', {}, label), h('dd', {}, value))));
   $('#share-note').textContent = '';
   $('#slip-img').src = url;
   $('#slip-save').href = url;
   canvas.hidden = true;
-  $('#slip-done').hidden = false;
-  $('#slip-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  slipReady = true;
+  resultsAt = scrollY;
+  location.hash = 'voter';
 };
 slipForm.addEventListener('submit', (e) => { e.preventDefault(); makeSlip(); });
-$('#slip-back').addEventListener('click', () => $('#find-result').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 $('#slip-share').addEventListener('click', async () => {
   const data = { files: [slipFile], title: 'ভোটার স্লিপ' };
   if (!slipFile || !navigator.canShare?.(data)) {
@@ -222,7 +232,7 @@ $('#find-form').addEventListener('submit', async (e) => {
   const btn = $('button', e.target);
   btn.disabled = true;
   findOut.replaceChildren();
-  $('#slip-done').hidden = canvas.hidden = true;
+  canvas.hidden = true;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${byName ? 'find_voter_by_name' : 'find_voter'}`, {
       method: 'POST',
