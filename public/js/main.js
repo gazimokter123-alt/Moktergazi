@@ -103,6 +103,19 @@ for (const btn of document.querySelectorAll('[data-share]')) btn.addEventListene
   setTimeout(() => { label.textContent = before; }, 3000);
 });
 
+// নাম এক লাইনে রাখতে অক্ষর ছোট করে। ২০px-এও না ধরলে দুই লাইন হয়।
+const title = $('.who h1');
+const fit = () => {
+  title.style.cssText = 'white-space:nowrap';
+  let size = parseFloat(getComputedStyle(title).fontSize);
+  while (title.scrollWidth > title.clientWidth && size > 20) title.style.fontSize = `${size -= 1}px`;
+  if (title.scrollWidth > title.clientWidth) title.style.whiteSpace = 'normal';
+};
+fit();
+document.fonts.ready.then(fit);
+addEventListener('resize', fit);
+addEventListener('hashchange', fit);
+
 // সময় গণনা: ভোটের দিন শুরু পর্যন্ত, বাংলাদেশ সময়
 const start = Date.parse(`${site.electionDate}T00:00:00+06:00`);
 $('#date').textContent = longDate(site.electionDate);
