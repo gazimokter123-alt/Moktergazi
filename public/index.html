@@ -117,19 +117,20 @@
     <div class="page-hero">
       <span class="bubble glass"><svg class="ic" aria-hidden="true"><use href="#i-slip"/></svg></span>
       <h1 tabindex="-1">ভোটার স্লিপ খুঁজুন</h1>
-      <p>নাম ও জন্মতারিখ দিয়ে নিজের ক্রমিক নম্বর জেনে নিন</p>
+      <p>নাম লিখে নিজের ক্রমিক নম্বর জেনে নিন</p>
     </div>
     <div class="card over">
       <form id="find-form" autocomplete="off" novalidate>
         <label class="full">ভোটারের নাম (বাংলায়) অথবা ভোটার নম্বর<input id="f-query" name="query" maxlength="60"></label>
-        <fieldset class="full dob"><legend>জন্মতারিখ</legend>
+        <label class="full">ওয়ার্ড (না দিলেও চলবে)<select id="f-ward" class="ward"><option value="">সব ওয়ার্ড</option></select></label>
+        <fieldset class="full dob"><legend>জন্মতারিখ (না দিলেও চলবে)</legend>
           <select id="f-day" aria-label="দিন"><option value="">দিন</option></select>
           <select id="f-month" aria-label="মাস"><option value="">মাস</option></select>
           <select id="f-year" aria-label="বছর"><option value="">বছর</option></select>
         </fieldset>
         <button class="btn full">স্লিপ খুঁজুন</button>
       </form>
-      <p class="hint">ভোটার তালিকায় যেমন আছে তেমন জন্মতারিখ দিন। যা লিখবেন তা শুধু তালিকায় মেলাতে লাগে, আমরা জমা রাখি না।</p>
+      <p class="hint">শুধু নাম লিখেও খুঁজতে পারবেন। জন্মতারিখ দিলে স্লিপে ভোটার নম্বরও আসবে। যা লিখবেন তা আমরা জমা রাখি না।</p>
       <div id="find-result" role="status"></div>
     </div>
     <div class="stack">

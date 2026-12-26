@@ -173,7 +173,7 @@ const makeSlip = () => {
 };
 slipForm.addEventListener('submit', (e) => { e.preventDefault(); makeSlip(); });
 
-// ভোটার তালিকায় খোঁজা: জন্মতারিখের সাথে নাম বা ভোটার নম্বর মিললে শুধু সেই ভোটারের তথ্য আসে
+// ভোটার তালিকায় খোঁজা। শুধু নাম দিলে মিল থাকা কয়েকজন আসে, ভোটার নম্বর ছাড়া। জন্মতারিখও দিলে শুধু সেই ভোটার আসে, নম্বরসহ।
 const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 for (let i = 1; i <= 31; i++) $('#f-day').append(h('option', { value: i }, bn(i)));
 MONTHS.forEach((name, i) => $('#f-month').append(h('option', { value: i + 1 }, name)));
@@ -183,7 +183,7 @@ const findOut = $('#find-result');
 const tell = (text) => findOut.replaceChildren(h('p', { className: 'bad' }, text));
 const useVoter = (v) => {
   slipForm.reset();
-  const values = { name: v.name, voter: bn(v.voter), serial: bn(v.serial), ward: v.ward, centre: v.centre ?? '', sex: v.sex, area: v.area };
+  const values = { name: v.name, voter: bn(v.voter ?? ''), serial: bn(v.serial), ward: v.ward, centre: v.centre ?? '', sex: v.sex, area: v.area };
   for (const [key, value] of Object.entries(values)) slipForm.elements[key].value = value;
   makeSlip();
 };
@@ -193,27 +193,30 @@ $('#find-form').addEventListener('submit', async (e) => {
   const [y, m, d] = ['#f-year', '#f-month', '#f-day'].map((sel) => $(sel).value.padStart(2, '0'));
   if (!query) return tell('নাম অথবা ভোটার নম্বর লিখুন।');
   if (/[a-z]/i.test(query)) return tell('নামটি বাংলায় লিখুন।');
+  const byName = !$('#f-year').value && !$('#f-month').value && !$('#f-day').value;
+  if (byName && !/[\u0985-\u09b9]/.test(query)) return tell('ভোটার নম্বর দিয়ে খুঁজতে জন্মতারিখও দিন।');
   const day = new Date(`${y}-${m}-${d}T00:00:00Z`);
-  if (Number.isNaN(+day) || day.getUTCDate() !== +d) return tell('জন্মতারিখের দিন, মাস ও বছর ঠিকমতো বেছে নিন।');
+  if (!byName && (Number.isNaN(+day) || day.getUTCDate() !== +d)) return tell('জন্মতারিখের দিন, মাস ও বছর ঠিকমতো বেছে নিন।');
   const btn = $('button', e.target);
   btn.disabled = true;
   findOut.replaceChildren();
   $('#slip-done').hidden = canvas.hidden = true;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/find_voter`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${byName ? 'find_voter_by_name' : 'find_voter'}`, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_dob: `${y}-${m}-${d}`, p_query: query }),
+      body: JSON.stringify(byName ? { p_name: query, p_ward: +$('#f-ward').value || null } : { p_dob: `${y}-${m}-${d}`, p_query: query }),
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.message);
     if (!body.found.length) {
       const wards = body.no_male?.map(bn).join(', ');
-      return tell(`তালিকায় পাওয়া যায়নি। নামের বানান ও জন্মতারিখ মিলিয়ে আবার দেখুন।${wards ? ` ${wards} নং ওয়ার্ডের পুরুষ ভোটারদের তালিকা এখনো যোগ হয়নি।` : ''}`);
+      return tell(byName ? 'এই নামে পাওয়া যায়নি। পুরো নাম লিখুন, অথবা বানান বদলে আবার দেখুন।' : `তালিকায় পাওয়া যায়নি। নামের বানান ও জন্মতারিখ মিলিয়ে আবার দেখুন।${wards ? ` ${wards} নং ওয়ার্ডের পুরুষ ভোটারদের তালিকা এখনো যোগ হয়নি।` : ''}`);
     }
-    findOut.replaceChildren(...body.found.map((v) => h('button', { type: 'button', className: 'hit', onclick: () => useVoter(v) },
+    const more = body.total > body.found.length ? [h('small', {}, `মোট ${bn(body.total)} জনের নাম মিলেছে, ${bn(body.found.length)} জন দেখানো হলো। নিজেকে না পেলে পুরো নাম, ওয়ার্ড বা জন্মতারিখ দিন।`)] : [];
+    findOut.replaceChildren(...more, ...body.found.map((v) => h('button', { type: 'button', className: 'hit', onclick: () => useVoter(v) },
       h('span', { className: 'bubble' }, icon('user')),
-      h('span', {}, h('b', {}, v.name), h('small', {}, `ক্রমিক ${bn(v.serial)}, ${bn(v.ward)} নং ওয়ার্ড`), h('small', {}, 'স্লিপ দেখতে চাপুন')))));
+      h('span', {}, h('b', {}, v.name), h('small', {}, `ক্রমিক ${bn(v.serial)}, ${v.area}`), ...(v.born ? [h('small', {}, `জন্মসাল ${bn(v.born)}`)] : []), h('small', {}, 'স্লিপ দেখতে চাপুন')))));
     if (body.found.length === 1) useVoter(body.found[0]);
   } catch (err) {
     tell(err.message === 'too_many' ? 'অনেকবার খোঁজা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।' : 'খোঁজা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
