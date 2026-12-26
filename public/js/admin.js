@@ -3,7 +3,20 @@ import { $, bn, latin, h, CATEGORIES } from './util.js';
 import { merge } from './site.js';
 
 const STATUS = { new: 'নতুন', seen: 'দেখা হয়েছে', done: 'সমাধান হয়েছে' };
-const TABS = { problems: 'সমস্যা', main: 'মূল তথ্য', bio: 'পরিচিতি', pledges: 'অঙ্গীকার', gallery: 'গ্যালারি', vote: 'ভোট ও যোগাযোগ' };
+const TABS = {
+  home: ['এডমিন প্যানেল', 'home'],
+  problems: ['জনগণের সমস্যা', 'horn', 'কে কী জানালেন'],
+  main: ['মূল তথ্য', 'user', 'নাম, ছবি, প্রতীক'],
+  bio: ['পরিচিতি', 'flag', 'জীবনবৃত্তান্ত ও ত্যাগ'],
+  pledges: ['অঙ্গীকার', 'star', 'কী কী করবেন'],
+  gallery: ['ছবি', 'image', 'গ্যালারি ও আন্দোলন'],
+  vote: ['ভোট ও যোগাযোগ', 'cal', 'তারিখ, ফোন, ঠিকানা'],
+};
+const icon = (name) => {
+  const box = h('span');
+  box.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  return box.firstChild;
+};
 const PAGE = 50;
 
 let msgTimer;
@@ -47,20 +60,21 @@ const rpc = (name, args = {}) => api(`/rest/v1/rpc/${name}`, { method: 'POST', b
 
 function showLogin() {
   $('#login').hidden = false;
-  $('#panel').hidden = $('#top').hidden = true;
+  $('#panel').hidden = true;
 }
 
 let opened = false;
 async function open() {
   $('#login').hidden = true;
-  $('#panel').hidden = $('#top').hidden = false;
+  $('#panel').hidden = false;
   if (opened) return; // মাঝপথে আবার লগইন: ফর্মের লেখা যেমন ছিল থাকবে
   const rows = await api('/rest/v1/site_content?select=data,published');
   if (!rows.length) { keep(null); showLogin(); throw new Error('এই অ্যাকাউন্টের এডমিন অনুমতি নেই।'); }
   opened = true;
   fill(rows[0].data);
   showLive(rows[0].published);
-  pick(TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'problems');
+  pick();
+  countNew();
   await loadProblems(true);
 }
 
@@ -86,21 +100,43 @@ $('#logout').addEventListener('click', async (e) => {
 });
 
 // ---------- ট্যাব ----------
-const pick = (id) => {
-  for (const key of Object.keys(TABS)) {
-    $(`#t-${key}`).hidden = key !== id;
-    $(`#b-${key}`).setAttribute('aria-selected', key === id);
-  }
-  history.replaceState(null, '', `#${id}`);
+// ঠিকানার # অংশ দিয়ে পাতা বদলায়, তাই ফোনের ব্যাক বোতাম কাজ করে
+const pick = () => {
+  const id = Object.hasOwn(TABS, location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  for (const key of Object.keys(TABS)) $(`#t-${key}`).hidden = key !== id;
+  $('#bar-home').hidden = id !== 'home';
+  $('#bar-page').hidden = id === 'home';
+  $('#page-title').textContent = TABS[id][0];
+  for (const a of document.querySelectorAll('nav a')) a.hash === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
 };
-for (const [id, label] of Object.entries(TABS))
-  $('#tabs').append(h('button', { type: 'button', id: `b-${id}`, role: 'tab', onclick: () => pick(id) }, label));
+addEventListener('hashchange', () => { pick(); scrollTo(0, 0); $('#page-title').focus({ preventScroll: true }); });
+for (const [id, [label, pic, about]] of Object.entries(TABS)) if (about)
+  $('#tiles').append(h('a', { id: `b-${id}`, href: `#${id}` }, h('span', { className: 'bubble' }, icon(pic)), h('b', {}, label), h('small', {}, about)));
+
+// হোম পাতার ওপরের অংশ
+const paint = (data) => {
+  const site = merge(data);
+  $('#hero-name').textContent = site.name ?? 'প্রার্থীর নাম দিন';
+  $('#hero-union').textContent = [site.union && `${site.union} ইউনিয়ন`, site.upazila].filter(Boolean).join(', ');
+  $('#face').replaceChildren(site.photo ? h('img', { src: site.photo, alt: '' }) : icon('user'));
+  const days = Math.ceil((Date.parse(`${site.electionDate}T00:00:00+06:00`) - Date.now()) / 864e5);
+  $('#s-days').textContent = site.hasDate ? bn(Math.max(0, days)) : '–';
+  $('#s-pics').textContent = bn(site.gallery.length + site.strugglePhotos.length);
+};
+const countNew = async () => {
+  try {
+    const { length } = await api('/rest/v1/problems?select=id&status=eq.new&limit=1000');
+    $('#s-new').textContent = $('#n-new').textContent = bn(length);
+    $('#n-new').hidden = !length;
+  } catch { $('#s-new').textContent = '–'; }
+};
 
 // ---------- প্রকাশ ----------
 let live = false;
 function showLive(on) {
   live = on;
   $('#publish').className = on ? 'live' : '';
+  $('#live-dot').textContent = on ? 'চালু' : 'বন্ধ';
   $('#live-title').textContent = on ? 'সাইট সবার জন্য চালু' : 'সাইট এখনো প্রকাশ হয়নি';
   $('#live-text').textContent = on ? 'সেভ করলেই পরিবর্তন সবাই দেখতে পায়।' : 'তথ্য সেভ করলে শুধু আপনি দেখবেন। অন্যরা দেখবে "শীঘ্রই চালু হবে"।';
   $('#live-btn').textContent = on ? 'সাইট বন্ধ করুন' : 'সাইট প্রকাশ করুন';
@@ -147,6 +183,7 @@ const shot = (url) => {
 
 function fill(data) {
   const site = merge(data);
+  paint(data);
   for (const el of document.querySelectorAll('[data-save] [name]')) el.value = data[el.name] ?? '';
   for (const box of document.querySelectorAll('[data-rows]')) {
     box.querySelectorAll('.row').forEach((r) => r.remove());
@@ -171,6 +208,7 @@ for (const form of document.querySelectorAll('[data-save]')) form.addEventListen
   btn.disabled = true;
   try {
     const saved = await rpc('save_site', { p_patch: patch });
+    paint(saved.data);
     if (patch.pledges) $('#sample-note').hidden = true;
     msg(saved.published ? 'সেভ হয়েছে। সাইটে দেখা যাচ্ছে।' : 'সেভ হয়েছে। প্রকাশ করলে সবাই দেখবে।');
   } catch (err) { msg(err.message, true); } finally { btn.disabled = false; }
@@ -229,19 +267,20 @@ options($('#f-status'), STATUS);
 const saveProblem = async (id, change) => {
   try {
     await api(`/rest/v1/problems?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(change) });
+    if (change.status) countNew();
     msg('সেভ হয়েছে।');
   } catch (err) { msg(err.message, true); }
 };
 const card = (p) => {
-  const status = h('select', { ariaLabel: 'অবস্থা', onchange: () => saveProblem(p.id, { status: status.value }) });
+  const status = h('select', { ariaLabel: 'অবস্থা', className: `state ${p.status}`, onchange: () => { status.className = `state ${status.value}`; saveProblem(p.id, { status: status.value }); } });
   options(status, STATUS);
   status.value = p.status;
   const note = h('input', { value: p.note ?? '', placeholder: 'নিজের নোট', ariaLabel: 'নোট', maxLength: 1000, onchange: () => saveProblem(p.id, { note: note.value.trim() || null }) });
   const when = new Date(p.created_at).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' });
   const who = h('p', {}, p.name ?? 'নাম দেননি', ' ');
   if (p.phone) who.append(h('a', { href: `tel:${latin(p.phone)}` }, p.phone));
-  return h('article', {}, h('h3', {}, `${bn(p.ward)} নং ওয়ার্ড: ${CATEGORIES[p.category]}`), h('p', { className: 'meta' }, `${when}, রসিদ ${p.code}`),
-    h('p', { className: 'text' }, p.details), who, h('div', { className: 'duo' }, status, note));
+  return h('article', {}, h('div', { className: 'top' }, h('span', { className: 'bubble' }, icon('horn')), h('div', {}, h('h3', {}, CATEGORIES[p.category]), h('p', { className: 'meta' }, `${bn(p.ward)} নং ওয়ার্ড, ${when}`))),
+    h('p', { className: 'text' }, p.details), who, h('p', { className: 'meta' }, `রসিদ ${p.code}`), h('div', { className: 'duo' }, status, note));
 };
 let offset = 0;
 let run = 0;
