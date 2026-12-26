@@ -12,8 +12,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-<p id="draft">খসড়া: দাগ দেওয়া ঘরগুলোতে প্রার্থীর আসল তথ্য বসবে।</p>
+<body class="loading">
+<div id="soon" hidden><p>এই ওয়েবসাইটটি শীঘ্রই চালু হবে।</p></div>
+<p id="draft" hidden>খসড়া: সাইটটি এখনো প্রকাশ করা হয়নি। দাগ দেওয়া ঘরে তথ্য বসবে।</p>
 <header>
   <a class="brand" href="#top" data-t="name"></a>
   <nav aria-label="প্রধান মেনু">
@@ -27,7 +28,7 @@
       <div class="words">
         <h1 data-t="name"></h1>
         <p class="post">চেয়ারম্যান পদপ্রার্থী</p>
-        <p class="place"><span data-t="union"></span> ইউনিয়ন পরিষদ<br><span data-t="upazila"></span></p>
+        <p class="place"><span class="union"><span data-t="union"></span> ইউনিয়ন পরিষদ</span><br><span data-t="upazila"></span></p>
         <p class="go"><a class="btn" href="#slip">ভোটার স্লিপ বানান</a><a class="btn alt" href="#problem">সমস্যা জানান</a></p>
       </div>
       <div class="board">
@@ -42,7 +43,7 @@
       <div>
         <h2 id="clock-title">নির্বাচনের বাকি</h2>
         <p id="date"></p>
-        <p id="date-note">নমুনা তারিখ (ইসির দ্বিতীয় ধাপ)। আপনার ইউনিয়নের তারিখ জানালে বদলে যাবে।</p>
+        <p id="date-note">নমুনা তারিখ (ইসির দ্বিতীয় ধাপ)। এডমিন প্যানেল থেকে আসল তারিখ বসান।</p>
       </div>
       <div id="clock" role="timer">
         <p class="days"><b id="c-d"></b>দিন</p><p><b id="c-h"></b>ঘণ্টা</p><p><b id="c-m"></b>মিনিট</p><p><b id="c-s"></b>সেকেন্ড</p>

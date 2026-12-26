@@ -48,7 +48,7 @@ export function drawSlip(canvas, d, site) {
   c.fillStyle = '#ffd91f';
   c.fillRect(19, 540, W - 38, 201);
   text(c, 'ভোটের দিন', 52, 596, 400, 27, 500);
-  text(c, site.dateConfirmed ? longDate(site.electionDate) : 'তারিখ চূড়ান্ত হলে বসবে', 52, 648, 560, 42, 800);
+  text(c, site.hasDate ? longDate(site.electionDate) : 'তারিখ চূড়ান্ত হলে বসবে', 52, 648, 560, 42, 800);
   text(c, 'ভোট দেওয়া আপনার অধিকার।', 52, 704, 560, 30, 500);
   text(c, 'চেয়ারম্যান পদপ্রার্থী', 680, 596, 460, 27, 500);
   text(c, site.name ?? 'প্রার্থীর নাম', 680, 648, 460, 42, 800);

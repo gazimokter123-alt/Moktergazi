@@ -1,55 +1,227 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, bn, h, CATEGORIES } from './util.js';
+import { $, bn, latin, h, CATEGORIES } from './util.js';
+import { merge } from './site.js';
 
 const STATUS = { new: 'নতুন', seen: 'দেখা হয়েছে', done: 'সমাধান হয়েছে' };
+const TABS = { problems: 'সমস্যা', main: 'মূল তথ্য', bio: 'পরিচিতি', pledges: 'অঙ্গীকার', vote: 'ভোট ও যোগাযোগ' };
 const PAGE = 50;
-let token = null; // শুধু এই ট্যাব খোলা থাকা পর্যন্ত
-let offset = 0;
-let run = 0;
-const msg = (t) => { $('#msg').textContent = t; };
 
-const api = async (path, opts = {}) => {
+let msgTimer;
+const msg = (text, bad = false) => {
+  clearTimeout(msgTimer);
+  Object.assign($('#msg'), { textContent: text, hidden: !text, className: bad ? 'bad' : '' });
+  if (text && !bad) msgTimer = setTimeout(() => { $('#msg').hidden = true; }, 4000);
+};
+
+// ---------- লগইন ----------
+let session = null; // এই ট্যাব বন্ধ করলে মুছে যায়
+try { session = JSON.parse(sessionStorage.getItem('session')); } catch { /* আগের লগইন নেই */ }
+const keep = (s) => {
+  session = s && { access_token: s.access_token, refresh_token: s.refresh_token };
+  try { s ? sessionStorage.setItem('session', JSON.stringify(session)) : sessionStorage.removeItem('session'); } catch { /* শুধু মেমরিতে থাকবে */ }
+};
+const auth = async (type, body) => {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${type}`, {
+    method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (res.ok) keep(await res.json());
+  return res.ok;
+};
+let renewing;
+const renew = () => (renewing ??= auth('refresh_token', { refresh_token: session?.refresh_token }).finally(() => { renewing = null; }));
+
+const api = async (path, opts = {}, again = true) => {
   const res = await fetch(SUPABASE_URL + path, {
     ...opts,
-    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }), ...opts.headers },
-  });
-  if (res.status === 401) { logout(); throw new Error('সময় শেষ হয়েছে, আবার প্রবেশ করুন।'); }
-  if (!res.ok) throw new Error('কাজটি করা যায়নি, আবার চেষ্টা করুন।');
-  return res.status === 204 ? null : res.json();
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}`, ...opts.headers },
+  }).catch(() => { throw new Error('ইন্টারনেট সংযোগ পাওয়া যায়নি। আবার চেষ্টা করুন।'); });
+  const body = await res.json().catch(() => null);
+  const expired = res.status === 401 || (res.status === 400 && /jwt|exp/i.test(body?.message ?? ''));
+  if (expired && again && await renew().catch(() => false)) return api(path, opts, false);
+  // লেখা যেন না হারায়, তাই ফর্ম খোলা রেখেই আবার লগইন চাওয়া হয়
+  if (expired) { showLogin(); throw new Error('সময় শেষ হয়েছে। আবার প্রবেশ করে সেভ করুন।'); }
+  if (!res.ok) throw new Error(body?.code === '42501' ? 'এই অ্যাকাউন্টের অনুমতি নেই।' : 'কাজটি করা যায়নি। আবার চেষ্টা করুন।');
+  return body;
 };
-function logout() {
-  token = null;
-  run++;
-  $('#list').replaceChildren();
-  $('#panel').hidden = $('#logout').hidden = true;
+const rpc = (name, args = {}) => api(`/rest/v1/rpc/${name}`, { method: 'POST', body: JSON.stringify(args) });
+
+function showLogin() {
   $('#login').hidden = false;
+  $('#panel').hidden = $('#top').hidden = true;
 }
 
+let opened = false;
+async function open() {
+  $('#login').hidden = true;
+  $('#panel').hidden = $('#top').hidden = false;
+  if (opened) return; // মাঝপথে আবার লগইন: ফর্মের লেখা যেমন ছিল থাকবে
+  const rows = await api('/rest/v1/site_content?select=data,published');
+  if (!rows.length) { keep(null); showLogin(); throw new Error('এই অ্যাকাউন্টের এডমিন অনুমতি নেই।'); }
+  opened = true;
+  fill(rows[0].data);
+  showLive(rows[0].published);
+  pick(TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'problems');
+  await loadProblems(true);
+}
+
+$('#login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { email, password } = Object.fromEntries(new FormData(e.target));
+  const btn = $('button', e.target);
+  btn.disabled = true;
+  try {
+    if (!await auth('password', { email: email.trim(), password })) return msg('ইমেইল বা পাসওয়ার্ড ঠিক নেই।', true);
+    $('#password').value = '';
+    msg('');
+    await open();
+  } catch (err) {
+    msg(err instanceof TypeError ? 'ইন্টারনেট সংযোগ পাওয়া যায়নি।' : err.message, true);
+  } finally { btn.disabled = false; }
+});
+$('#logout').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session?.access_token}` } }).catch(() => {});
+  keep(null);
+  location.replace(location.pathname);
+});
+
+// ---------- ট্যাব ----------
+const pick = (id) => {
+  for (const key of Object.keys(TABS)) {
+    $(`#t-${key}`).hidden = key !== id;
+    $(`#b-${key}`).setAttribute('aria-selected', key === id);
+  }
+  history.replaceState(null, '', `#${id}`);
+};
+for (const [id, label] of Object.entries(TABS))
+  $('#tabs').append(h('button', { type: 'button', id: `b-${id}`, role: 'tab', onclick: () => pick(id) }, label));
+
+// ---------- প্রকাশ ----------
+let live = false;
+function showLive(on) {
+  live = on;
+  $('#publish').className = on ? 'live' : '';
+  $('#live-title').textContent = on ? 'সাইট সবার জন্য চালু' : 'সাইট এখনো প্রকাশ হয়নি';
+  $('#live-text').textContent = on ? 'সেভ করলেই পরিবর্তন সবাই দেখতে পায়।' : 'তথ্য সেভ করলে শুধু আপনি দেখবেন। অন্যরা দেখবে "শীঘ্রই চালু হবে"।';
+  $('#live-btn').textContent = on ? 'সাইট বন্ধ করুন' : 'সাইট প্রকাশ করুন';
+  $('#live-btn').className = on ? 'btn alt' : 'btn';
+  $('#live-ask').hidden = true;
+}
+const setLive = async (on) => {
+  try {
+    showLive((await rpc('save_site', { p_patch: {}, p_published: on })).published);
+    msg(on ? 'সাইট প্রকাশ হয়েছে।' : 'সাইট বন্ধ হয়েছে।');
+  } catch (err) { msg(err.message, true); }
+};
+$('#live-btn').addEventListener('click', () => (live ? setLive(false) : ($('#live-ask').hidden = false)));
+$('#live-yes').addEventListener('click', () => setLive(true));
+$('#live-no').addEventListener('click', () => { $('#live-ask').hidden = true; });
+
+// ---------- লেখা বদলানো ----------
+const pics = {};
+const showPic = (key, url) => {
+  pics[key] = url || null;
+  const box = $(`[data-pic=${key}]`);
+  const img = $('img', box);
+  img.hidden = $('.link', box).hidden = !url;
+  url ? (img.src = url) : img.removeAttribute('src');
+};
+const addRow = (box, [first, second] = ['', '']) => {
+  const pledge = box.dataset.rows === 'pledges';
+  const row = h('div', { className: 'row' },
+    h('input', { value: first ?? '', maxLength: 80, placeholder: pledge ? 'শিরোনাম' : 'বিষয়, যেমন: শিক্ষা', ariaLabel: pledge ? 'শিরোনাম' : 'বিষয়' }),
+    h('textarea', { value: second ?? '', rows: 2, maxLength: 600, placeholder: pledge ? 'অঙ্গীকারের বিবরণ' : 'তথ্য লিখুন', ariaLabel: 'বিবরণ' }),
+    h('div', {},
+      h('button', { type: 'button', className: 'link', onclick: () => { if (row.previousElementSibling?.className === 'row') row.previousElementSibling.before(row); } }, 'উপরে নিন'),
+      h('button', { type: 'button', className: 'link', onclick: () => row.remove() }, 'মুছুন')));
+  $('.add', box).before(row);
+  return row;
+};
+for (const box of document.querySelectorAll('[data-rows]'))
+  box.append(h('button', { type: 'button', className: 'btn alt add', onclick: () => $('input', addRow(box)).focus() }, 'আরেকটি যোগ করুন'));
+
+function fill(data) {
+  const site = merge(data);
+  for (const el of document.querySelectorAll('[data-save] [name]')) el.value = data[el.name] ?? '';
+  for (const box of document.querySelectorAll('[data-rows]')) {
+    box.querySelectorAll('.row').forEach((r) => r.remove());
+    site[box.dataset.rows].forEach((r) => addRow(box, r));
+  }
+  $('#sample-note').hidden = site.hasPledges;
+  showPic('photo', data.photo);
+  showPic('symbolImage', data.symbolImage);
+}
+
+for (const form of document.querySelectorAll('[data-save]')) form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const patch = Object.fromEntries([...form.querySelectorAll('[name]')].map((el) => [el.name, el.value.trim() || null]));
+  if (patch.facebook && !/^https:\/\//.test(patch.facebook)) return msg('ফেসবুকের লিংক https:// দিয়ে শুরু হতে হবে।', true);
+  for (const box of form.querySelectorAll('[data-rows]'))
+    patch[box.dataset.rows] = [...box.querySelectorAll('.row')]
+      .map((r) => [$('input', r).value.trim(), $('textarea', r).value.trim()]).filter(([a, b]) => a || b);
+  if (form.id === 't-main') Object.assign(patch, pics);
+  const btn = $('button.full', form);
+  btn.disabled = true;
+  try {
+    const saved = await rpc('save_site', { p_patch: patch });
+    if (patch.pledges) $('#sample-note').hidden = true;
+    msg(saved.published ? 'সেভ হয়েছে। সাইটে দেখা যাচ্ছে।' : 'সেভ হয়েছে। প্রকাশ করলে সবাই দেখবে।');
+  } catch (err) { msg(err.message, true); } finally { btn.disabled = false; }
+});
+
+// ছবি ছোট করে পাঠানো হয়, এতে ছবির ভেতরের লোকেশন তথ্যও বাদ যায়
+const shrink = async (file, max, type) => {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = h('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok) => c.toBlob(ok, type, 0.86));
+};
+for (const box of document.querySelectorAll('[data-pic]')) {
+  const key = box.dataset.pic;
+  $('.link', box).addEventListener('click', () => { showPic(key, null); msg('সেভ চাপলে ছবি সরে যাবে।'); });
+  $('input', box).addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    msg('ছবি উঠছে…');
+    const symbol = key === 'symbolImage';
+    try {
+      const blob = await shrink(file, symbol ? 500 : 1100, symbol ? 'image/png' : 'image/jpeg').catch(() => { throw new Error('এই ছবি খোলা যায়নি। JPG বা PNG ছবি দিন।'); });
+      const name = `${symbol ? 'symbol' : 'photo'}-${Date.now()}.${symbol ? 'png' : 'jpg'}`;
+      await api(`/storage/v1/object/site/${name}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+      showPic(key, `${SUPABASE_URL}/storage/v1/object/public/site/${name}`);
+      msg('ছবি উঠেছে। এখন "সেভ করুন" চাপুন।');
+    } catch (err) { msg(err.message, true); }
+  });
+}
+
+// ---------- জনগণের সমস্যা ----------
 const options = (sel, map) => { for (const [value, label] of Object.entries(map)) sel.append(h('option', { value }, label)); };
 options($('#f-ward'), Object.fromEntries([...Array(9)].map((_, i) => [i + 1, `${bn(i + 1)} নং ওয়ার্ড`])));
 options($('#f-category'), CATEGORIES);
 options($('#f-status'), STATUS);
 
-const save = async (id, change) => {
+const saveProblem = async (id, change) => {
   try {
-    const rows = await api(`/rest/v1/problems?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(change) });
-    msg(rows.length ? 'সেভ হয়েছে।' : 'সেভ হয়নি। এই অ্যাকাউন্টের অনুমতি নেই।');
-  } catch (e) { msg(e.message); }
+    await api(`/rest/v1/problems?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(change) });
+    msg('সেভ হয়েছে।');
+  } catch (err) { msg(err.message, true); }
 };
-
 const card = (p) => {
-  const status = h('select', { ariaLabel: 'অবস্থা', onchange: () => save(p.id, { status: status.value }) });
+  const status = h('select', { ariaLabel: 'অবস্থা', onchange: () => saveProblem(p.id, { status: status.value }) });
   options(status, STATUS);
   status.value = p.status;
-  const note = h('input', { value: p.note ?? '', placeholder: 'নিজের নোট', ariaLabel: 'নোট', maxLength: 1000, onchange: () => save(p.id, { note: note.value || null }) });
+  const note = h('input', { value: p.note ?? '', placeholder: 'নিজের নোট', ariaLabel: 'নোট', maxLength: 1000, onchange: () => saveProblem(p.id, { note: note.value.trim() || null }) });
   const when = new Date(p.created_at).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' });
   const who = h('p', {}, p.name ?? 'নাম দেননি', ' ');
-  if (p.phone) who.append(h('a', { href: `tel:${p.phone}` }, p.phone));
+  if (p.phone) who.append(h('a', { href: `tel:${latin(p.phone)}` }, p.phone));
   return h('article', {}, h('h3', {}, `${bn(p.ward)} নং ওয়ার্ড: ${CATEGORIES[p.category]}`), h('p', { className: 'meta' }, `${when}, রসিদ ${p.code}`),
-    h('p', { className: 'text' }, p.details), who, h('div', { className: 'row' }, status, note));
+    h('p', { className: 'text' }, p.details), who, h('div', { className: 'duo' }, status, note));
 };
-
-const load = async (reset) => {
+let offset = 0;
+let run = 0;
+async function loadProblems(reset) {
   const mine = ++run;
   if (reset) offset = 0;
   const q = new URLSearchParams({ select: '*', order: 'created_at.desc,id', limit: PAGE, offset });
@@ -61,27 +233,12 @@ const load = async (reset) => {
     $('#list').append(...rows.map(card));
     offset += rows.length;
     $('#more').hidden = rows.length < PAGE;
-    msg(offset ? '' : 'এখনো কোনো সমস্যা নেই, অথবা এই অ্যাকাউন্টের দেখার অনুমতি নেই।');
-  } catch (e) { msg(e.message); }
-};
-for (const k of ['ward', 'category', 'status']) $(`#f-${k}`).addEventListener('change', () => load(true));
-$('#more').addEventListener('click', () => load(false));
-$('#logout').addEventListener('click', (e) => { e.preventDefault(); logout(); msg(''); });
+    $('#empty').hidden = offset > 0;
+    $('#empty').textContent = q.has('ward') || q.has('category') || q.has('status') ? 'এই বাছাইয়ে কোনো সমস্যা নেই।' : 'এখনো কোনো সমস্যা আসেনি।';
+  } catch (err) { msg(err.message, true); }
+}
+for (const k of ['ward', 'category', 'status']) $(`#f-${k}`).addEventListener('change', () => loadProblems(true));
+$('#more').addEventListener('click', () => loadProblems(false));
 
-$('#login').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!SUPABASE_URL) return msg('Supabase এখনো যুক্ত হয়নি।');
-  const { email, password } = Object.fromEntries(new FormData(e.target));
-  msg('প্রবেশ হচ্ছে…');
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) return msg('ইমেইল বা পাসওয়ার্ড ঠিক নেই।');
-    token = (await res.json()).access_token;
-    e.target.reset();
-    $('#login').hidden = true;
-    $('#panel').hidden = $('#logout').hidden = false;
-    load(true);
-  } catch { msg('সংযোগ পাওয়া যায়নি।'); }
-});
+if (session) open().catch((err) => msg(err.message, true));
+else showLogin();

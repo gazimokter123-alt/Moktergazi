@@ -2,40 +2,79 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<title>সমস্যার তালিকা</title>
+<title>এডমিন প্যানেল</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<style>
-main{padding-block:28px 60px}h1{font-size:34px}
-#login{max-width:420px;grid-template-columns:1fr}
-#filters{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}#filters label{flex:1 1 150px}
-#list article{border-top:3px solid var(--ink);padding:16px 0 20px;display:grid;gap:8px}
-#list .meta{font-size:15px;color:var(--soft)}#list .text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px}
-#list .row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px}
-#msg{margin-top:14px;font-weight:600}
-</style>
+<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-<header><a class="brand" href="./">ওয়েবসাইটে ফিরুন</a><nav><a href="#" id="logout" hidden>বের হন</a></nav></header>
+<header><span class="brand">এডমিন প্যানেল</span><nav id="top" hidden><a href="./">সাইট দেখুন</a><a href="#" id="logout">বের হন</a></nav></header>
+
 <main class="wrap">
-  <h1>জনগণের সমস্যা</h1>
-  <form id="login">
-    <label>ইমেইল<input id="email" name="email" type="email" required autocomplete="username"></label>
-    <label>পাসওয়ার্ড<input id="password" name="password" type="password" required autocomplete="current-password"></label>
-    <button class="btn">প্রবেশ করুন</button>
+  <form id="login" hidden>
+    <h1 class="full">প্রবেশ করুন</h1>
+    <label class="full">ইমেইল<input id="email" name="email" type="email" required autocomplete="username"></label>
+    <label class="full">পাসওয়ার্ড<input id="password" name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn full">প্রবেশ করুন</button>
   </form>
-  <p id="msg" role="status"></p>
+
   <div id="panel" hidden>
-    <div id="filters">
-      <label>ওয়ার্ড<select id="f-ward"><option value="">সব ওয়ার্ড</option></select></label>
-      <label>ধরন<select id="f-category"><option value="">সব ধরন</option></select></label>
-      <label>অবস্থা<select id="f-status"><option value="">সব অবস্থা</option></select></label>
-    </div>
-    <div id="list"></div>
-    <button class="btn alt" id="more" hidden>আরও দেখুন</button>
+    <section id="publish">
+      <div><h2 id="live-title"></h2><p id="live-text"></p></div>
+      <button class="btn" id="live-btn"></button>
+      <div id="live-ask" hidden><p>প্রতীক বরাদ্দের আগে নির্বাচনী প্রচার নিষেধ। প্রতীক বরাদ্দ হয়েছে এবং আপনি সবার জন্য সাইট চালু করতে চান?</p><button class="btn" id="live-yes">হ্যাঁ, প্রকাশ করুন</button><button class="btn alt" id="live-no">এখন না</button></div>
+    </section>
+
+    <div id="tabs" role="tablist"></div>
+
+    <section class="tab" id="t-problems">
+      <div id="filters">
+        <label>ওয়ার্ড<select id="f-ward"><option value="">সব ওয়ার্ড</option></select></label>
+        <label>ধরন<select id="f-category"><option value="">সব ধরন</option></select></label>
+        <label>অবস্থা<select id="f-status"><option value="">সব অবস্থা</option></select></label>
+      </div>
+      <p id="empty" hidden>এখনো কোনো সমস্যা আসেনি।</p>
+      <div id="list"></div>
+      <button class="btn alt" id="more" hidden>আরও দেখুন</button>
+    </section>
+
+    <form class="tab" id="t-main" data-save>
+      <label class="full">প্রার্থীর নাম<input id="e-name" name="name" maxlength="80"></label>
+      <label>ইউনিয়নের নাম<input id="e-union" name="union" maxlength="60" placeholder="শুধু নাম, যেমন: রামপুর"></label>
+      <label>উপজেলা ও জেলা<input id="e-upazila" name="upazila" maxlength="80"></label>
+      <label class="full">সংক্ষিপ্ত পরিচয়<textarea id="e-intro" name="intro" rows="4" maxlength="600"></textarea></label>
+      <div class="pic" data-pic="photo"><b>প্রার্থীর ছবি</b><img alt="" hidden><label class="btn alt">ছবি বাছুন<input type="file" accept="image/*"></label><button type="button" class="link" hidden>ছবি সরান</button></div>
+      <div class="pic" data-pic="symbolImage"><b>প্রতীকের ছবি</b><img alt="" hidden><label class="btn alt">ছবি বাছুন<input type="file" accept="image/*"></label><button type="button" class="link" hidden>ছবি সরান</button></div>
+      <label class="full">প্রতীকের নাম<input id="e-symbol" name="symbol" maxlength="40"></label>
+      <button class="btn full">সেভ করুন</button>
+    </form>
+
+    <form class="tab" id="t-bio" data-save>
+      <fieldset class="full rows" data-rows="personal"><legend>ব্যক্তিগত</legend></fieldset>
+      <fieldset class="full rows" data-rows="political"><legend>রাজনৈতিক</legend></fieldset>
+      <fieldset class="full rows" data-rows="social"><legend>সামাজিক</legend></fieldset>
+      <button class="btn full">সেভ করুন</button>
+    </form>
+
+    <form class="tab" id="t-pledges" data-save>
+      <p class="full" id="sample-note">এগুলো নমুনা লেখা। দেখে বদলে সেভ করুন। সেভ না করলে প্রকাশিত সাইটে অঙ্গীকার দেখাবে না।</p>
+      <fieldset class="full rows" data-rows="pledges"><legend>অঙ্গীকার</legend></fieldset>
+      <button class="btn full">সেভ করুন</button>
+    </form>
+
+    <form class="tab" id="t-vote" data-save>
+      <label>ভোটের তারিখ<input id="e-date" name="electionDate" type="date"></label>
+      <label>ভোটের সময়<input id="e-hours" name="votingHours" maxlength="80"></label>
+      <label>যোগাযোগের ফোন<input id="e-phone" name="phone" inputmode="tel" maxlength="20"></label>
+      <label>ফেসবুক পেজের লিংক<input id="e-facebook" name="facebook" type="url" maxlength="200" placeholder="https://"></label>
+      <label class="full">নির্বাচনী কার্যালয়ের ঠিকানা<input id="e-office" name="office" maxlength="160"></label>
+      <button class="btn full">সেভ করুন</button>
+    </form>
   </div>
+  <p id="msg" role="status" hidden></p>
 </main>
 <script type="module" src="js/admin.js"></script>
 </body>

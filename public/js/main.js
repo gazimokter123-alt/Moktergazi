@@ -1,9 +1,15 @@
-import { site } from './content.js';
+import { loadSite } from './site.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { $, bn, latin, h, CATEGORIES, longDate } from './util.js';
 import { drawSlip } from './slip.js';
 import { drawScene } from './scene.js';
 
+const { site, state, published } = await loadSite();
+document.body.classList.remove('loading');
+if (state === 'hidden') {
+  for (const el of document.body.children) el.hidden = true;
+  $('#soon').hidden = false;
+}
 drawScene($('.scene'));
 
 const blank = (label) => h('span', { className: 'blank', title: 'এই তথ্য এখনো পাওয়া যায়নি' }, label);
@@ -11,27 +17,40 @@ const LABELS = { name: 'প্রার্থীর নাম', union: 'ইউ�
 
 for (const el of document.querySelectorAll('[data-t]')) {
   const key = el.dataset.t;
-  el.replaceChildren(site[key] ? site[key] : blank(LABELS[key]));
+  el.replaceChildren(site[key] || (published ? '' : blank(LABELS[key])));
 }
-$('#draft').hidden = !site.draft;
+$('#draft').hidden = published || state === 'hidden';
 if (site.name) document.title = `${site.name} | চেয়ারম্যান পদপ্রার্থী`;
-if (!site.draft) $('meta[name=robots]')?.remove();
+if (published) $('meta[name=robots]')?.remove();
 if (site.photo) $('#photo').replaceChildren(h('img', { src: site.photo, alt: site.name ?? 'প্রার্থীর ছবি' }));
 if (site.symbolImage) $('#symbol').prepend(h('img', { src: site.symbolImage, alt: '' }));
 if (site.facebook) $('#facebook').append(h('a', { href: site.facebook, rel: 'noopener' }, 'ফেসবুক পেজ'));
 if (site.phone) $('#phone').replaceChildren(h('a', { href: `tel:${latin(site.phone)}` }, site.phone));
 
-for (const group of ['personal', 'political', 'social'])
-  for (const [term, value] of Object.entries(site[group]))
-    $(`#${group}`).append(h('div', {}, h('dt', {}, term), h('dd', {}, value ?? blank('তথ্য বসবে'))));
-
+for (const group of ['personal', 'political', 'social']) {
+  const rows = site[group].filter(([, value]) => value || !published);
+  $(`#${group}`).append(...rows.map(([term, value]) => h('div', {}, h('dt', {}, term), h('dd', {}, value || blank('তথ্য বসবে')))));
+  $(`#${group}`).parentElement.hidden = !rows.length;
+}
 $('#pledge-list').append(...site.pledges.map(([title, text]) => h('li', {}, h('h3', {}, title), h('p', {}, text))));
-$('#pledge-note').hidden = site.pledgesConfirmed;
+$('#pledge-note').hidden = site.hasPledges;
+
+// প্রকাশিত সাইটে খালি বা নমুনা অংশ দেখানো হয় না
+if (published) {
+  const hide = (sel, when) => { for (const el of document.querySelectorAll(sel)) el.hidden = when; };
+  hide('#pledges, nav a[href="#pledges"]', !site.hasPledges || !site.pledges.length);
+  hide('.count', !site.hasDate);
+  hide('#symbol', !site.symbol && !site.symbolImage);
+  hide('.union', !site.union);
+  hide('.lead', !site.intro);
+  hide('#about, nav a[href="#about"]', !site.intro && ![site.personal, site.political, site.social].flat().some(([, value]) => value));
+  hide('.side h3:first-child, [data-t=votingHours]', !site.votingHours);
+}
 
 // সময় গণনা: ভোটের দিন শুরু পর্যন্ত, বাংলাদেশ সময়
 const start = Date.parse(`${site.electionDate}T00:00:00+06:00`);
 $('#date').textContent = longDate(site.electionDate);
-$('#date-note').hidden = site.dateConfirmed;
+$('#date-note').hidden = site.hasDate;
 let timer;
 const tick = () => {
   const left = start - Date.now();
@@ -85,7 +104,6 @@ form.addEventListener('submit', async (e) => {
   const phone = latin(f.phone).replace(/[\s-]/g, '').replace(/^\+?88(?=01)/, '');
   if (f.details.trim().length < 10) return say('সমস্যাটি আরেকটু খুলে লিখুন।');
   if (phone && !/^01[3-9]\d{8}$/.test(phone)) return say('মোবাইল নম্বরটি ঠিক নেই। ১১ সংখ্যার নম্বর দিন, অথবা ঘরটি খালি রাখুন।');
-  if (!SUPABASE_URL) return say('এটি খসড়া সাইট, তাই আপনার লেখা কোথাও পাঠানো হয়নি।');
   const btn = $('button', form);
   btn.disabled = true;
   btn.textContent = 'পাঠানো হচ্ছে…';
