@@ -11,7 +11,7 @@ if (state === 'hidden') {
 }
 
 const blank = (label) => h('span', { className: 'blank', title: 'এই তথ্য এখনো পাওয়া যায়নি' }, label);
-const LABELS = { name: 'প্রার্থীর নাম', union: 'ইউনিয়নের নাম', upazila: 'উপজেলা, জেলা', symbol: 'প্রতীকের নাম', slogan: 'স্লোগান এখানে বসবে', office: 'নির্বাচনী কার্যালয়ের ঠিকানা', votingHours: 'সময় পরে জানানো হবে', intro: 'প্রার্থীর দুই-তিন লাইনের সংক্ষিপ্ত পরিচয় এখানে বসবে' };
+const LABELS = { name: 'প্রার্থীর নাম', union: 'ইউনিয়নের নাম', upazila: 'উপজেলা, জেলা', symbol: 'প্রতীকের নাম', slogan: 'স্লোগান এখানে বসবে', office: 'নির্বাচনী কার্যালয়ের ঠিকানা', votingHours: 'সময় পরে জানানো হবে', pledgeIntro: 'অঙ্গীকারনামার ভূমিকা এখানে বসবে', pledgeClose: 'শেষ কথা এখানে বসবে', intro: 'প্রার্থীর দুই-তিন লাইনের সংক্ষিপ্ত পরিচয় এখানে বসবে' };
 const icon = (name) => {
   const t = document.createElement('template');
   t.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -40,8 +40,11 @@ for (const group of ['personal', 'political', 'social']) {
   $(`#${group}`).append(...rows.map(([term, value]) => h('div', {}, h('dt', {}, term), h('dd', {}, value || blank('তথ্য বসবে')))));
   $(`#${group}`).parentElement.hidden = !rows.length;
 }
-$('#pledge-list').append(...site.pledges.map(([title, text], i) => h('li', { className: 'card' }, h('span', { className: 'bubble' }, bn(i + 1)), h('div', {}, h('h2', {}, title), h('p', {}, text)))));
-$('#pledge-count').textContent = `মোট ${bn(site.pledges.length)}টি অঙ্গীকার`;
+const pledges = site.pledges.map(([title, text]) => [title, text.split('\n').map((line) => line.trim()).filter(Boolean)]);
+$('#pledge-list').append(...pledges.map(([title, lines], i) => h('details', { className: 'fold', open: i === 0 },
+  h('summary', {}, h('span', { className: 'bubble' }, bn(i + 1)), h('span', {}, h('b', {}, title)), icon('down')),
+  h('ol', {}, ...lines.map((line) => h('li', {}, line))))));
+$('#pledge-count').textContent = `${bn(pledges.length)}টি বিষয়ে ${bn(pledges.flatMap(([, lines]) => lines).length)}টি অঙ্গীকার`;
 $('#pledge-tiles').append(...site.pledges.slice(0, 6).map(([title]) => h('span', {}, title)));
 $('#pledge-note').hidden = site.hasPledges;
 

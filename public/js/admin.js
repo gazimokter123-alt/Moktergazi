@@ -130,7 +130,7 @@ const addRow = (box, [first, second] = ['', '']) => {
   const pledge = box.dataset.rows === 'pledges';
   const row = h('div', { className: 'row' },
     h('input', { value: first ?? '', maxLength: 80, placeholder: pledge ? 'শিরোনাম' : 'বিষয়, যেমন: শিক্ষা', ariaLabel: pledge ? 'শিরোনাম' : 'বিষয়' }),
-    h('textarea', { value: second ?? '', rows: 2, maxLength: 600, placeholder: pledge ? 'অঙ্গীকারের বিবরণ' : 'তথ্য লিখুন', ariaLabel: 'বিবরণ' }),
+    h('textarea', { value: second ?? '', rows: pledge ? 5 : 2, maxLength: 1500, placeholder: pledge ? 'অঙ্গীকারের বিবরণ' : 'তথ্য লিখুন', ariaLabel: 'বিবরণ' }),
     h('div', {},
       h('button', { type: 'button', className: 'link', onclick: () => { if (row.previousElementSibling?.className === 'row') row.previousElementSibling.before(row); } }, 'উপরে নিন'),
       h('button', { type: 'button', className: 'link', onclick: () => row.remove() }, 'মুছুন')));

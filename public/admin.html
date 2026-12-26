@@ -62,7 +62,9 @@
 
     <form class="tab" id="t-pledges" data-save>
       <p class="full" id="sample-note">এগুলো নমুনা লেখা। দেখে বদলে সেভ করুন। সেভ না করলে প্রকাশিত সাইটে অঙ্গীকার দেখাবে না।</p>
-      <fieldset class="full rows" data-rows="pledges"><legend>অঙ্গীকার</legend></fieldset>
+      <label class="full">ভূমিকা<textarea id="e-pledge-intro" name="pledgeIntro" rows="4" maxlength="1500"></textarea></label>
+      <fieldset class="full rows" data-rows="pledges"><legend>অঙ্গীকার</legend><p class="meta">প্রতি লাইনে একটি করে অঙ্গীকার লিখুন।</p></fieldset>
+      <label class="full">আমার প্রতিশ্রুতি (শেষ কথা)<textarea id="e-pledge-close" name="pledgeClose" rows="6" maxlength="2500"></textarea></label>
       <button class="btn full">সেভ করুন</button>
     </form>
 
