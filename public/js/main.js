@@ -219,6 +219,51 @@ const useVoter = (v) => {
     ['ওয়ার্ড', `${bn(v.ward)} নং`], ['ভোটার এলাকা', v.area], ['ভোটকেন্দ্র', v.centre],
   ].filter(([, value]) => value));
 };
+const ask = async (fn, args) => {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.message);
+  return body;
+};
+const findError = (err) => (err.message === 'too_many' ? 'অনেকবার খোঁজা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।' : 'খোঁজা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
+const hit = (v) => h('button', { type: 'button', className: 'hit', onclick: () => useVoter(v) },
+  h('span', { className: 'bubble' }, icon('user')),
+  h('span', {}, h('b', {}, v.name), ...[v.father && `পিতা: ${v.father}`, v.mother && `মাতা: ${v.mother}`, v.born && `জন্মসাল: ${bn(v.born)}`, v.area].filter(Boolean).map((line) => h('small', {}, line)), h('small', { className: 'more' }, 'বিস্তারিত দেখতে চাপুন')));
+
+// শুধু নামে খুঁজলে ২০ জন করে আসে, বাকিরা "আরও দেখুন" চাপলে
+const listByName = (args, body) => {
+  let shown = body.found.length;
+  const count = h('small', {});
+  const next = h('button', { type: 'button', className: 'btn alt', id: 'find-more' }, 'আরও দেখুন');
+  const note = h('p', { className: 'bad', hidden: true });
+  const update = () => {
+    count.textContent = shown < body.total
+      ? `এই নামের বা কাছাকাছি নামের ${bn(body.total)} জন আছেন, এখানে ${bn(shown)} জন।${args.p_ward ? '' : ' নিজের ওয়ার্ড বেছে নিলে তালিকা ছোট হবে।'}`
+      : `এই নামের বা কাছাকাছি নামের ${bn(body.total)} জন আছেন।`;
+    next.hidden = shown >= body.total;
+  };
+  next.addEventListener('click', async () => {
+    next.disabled = note.hidden = true;
+    try {
+      const { found } = await ask('find_voter_by_name', { ...args, p_skip: shown });
+      const cards = found.map(hit);
+      next.before(...cards);
+      shown = found.length ? shown + found.length : body.total;
+      update();
+      cards[0]?.focus({ preventScroll: true });
+    } catch (err) {
+      note.textContent = findError(err);
+      note.hidden = false;
+    } finally { next.disabled = false; }
+  });
+  update();
+  findOut.replaceChildren(count, ...body.found.map(hit), next, note);
+};
+
 $('#find-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const query = $('#f-query').value.trim();
@@ -234,23 +279,16 @@ $('#find-form').addEventListener('submit', async (e) => {
   findOut.replaceChildren();
   canvas.hidden = true;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${byName ? 'find_voter_by_name' : 'find_voter'}`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(byName ? { p_name: query, p_ward: +$('#f-ward').value || null } : { p_dob: `${y}-${m}-${d}`, p_query: query }),
-    });
-    const body = await res.json();
-    if (!res.ok) throw new Error(body.message);
-    if (!body.found.length) {
-      const wards = body.no_male?.map(bn).join(', ');
-      return tell(byName ? 'এই নামে পাওয়া যায়নি। পুরো নাম লিখুন, অথবা বানান বদলে আবার দেখুন।' : `তালিকায় পাওয়া যায়নি। নামের বানান ও জন্মতারিখ মিলিয়ে আবার দেখুন।${wards ? ` ${wards} নং ওয়ার্ডের পুরুষ ভোটারদের তালিকা এখনো যোগ হয়নি।` : ''}`);
+    if (byName) {
+      const args = { p_name: query, p_ward: +$('#f-ward').value || null };
+      const body = await ask('find_voter_by_name', { ...args, p_skip: 0 });
+      return body.found.length ? listByName(args, body) : tell('এই নামে পাওয়া যায়নি। পুরো নাম লিখুন, অথবা বানান বদলে আবার দেখুন।');
     }
-    const more = body.total > body.found.length ? [h('small', {}, `মোট ${bn(body.total)} জনের নাম মিলেছে, ${bn(body.found.length)} জন দেখানো হলো। নিজেকে না পেলে পুরো নাম, ওয়ার্ড বা জন্মতারিখ দিন।`)] : [];
-    findOut.replaceChildren(...more, ...body.found.map((v) => h('button', { type: 'button', className: 'hit', onclick: () => useVoter(v) },
-      h('span', { className: 'bubble' }, icon('user')),
-      h('span', {}, h('b', {}, v.name), ...[v.father && `পিতা: ${v.father}`, v.mother && `মাতা: ${v.mother}`, v.born && `জন্মসাল: ${bn(v.born)}`, v.area].filter(Boolean).map((line) => h('small', {}, line)), h('small', { className: 'more' }, 'বিস্তারিত দেখতে চাপুন')))));
+    const { found } = await ask('find_voter', { p_dob: `${y}-${m}-${d}`, p_query: query });
+    if (!found.length) return tell('তালিকায় পাওয়া যায়নি। নামের বানান ও জন্মতারিখ মিলিয়ে আবার দেখুন।');
+    findOut.replaceChildren(...found.map(hit));
   } catch (err) {
-    tell(err.message === 'too_many' ? 'অনেকবার খোঁজা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।' : 'খোঁজা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
+    tell(findError(err));
   } finally { btn.disabled = false; }
 });
 $('#slip-print').addEventListener('click', () => window.print());
