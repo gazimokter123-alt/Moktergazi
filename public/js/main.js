@@ -158,13 +158,20 @@ for (const key of ['photo', 'symbolImage']) if (site[key]) {
 }
 slipForm.addEventListener('input', (e) => {
   // তালিকা থেকে বসানো তথ্য হাতে বদলালে তালিকার বাকি তথ্য আর তাঁর নয়
-  if (['name', 'voter', 'serial', 'ward'].includes(e.target.name)) slipForm.elements.sex.value = slipForm.elements.area.value = '';
+  if (['name', 'voter', 'serial', 'ward'].includes(e.target.name)) for (const key of ['sex', 'area', 'father', 'mother']) slipForm.elements[key].value = '';
   redraw(); canvas.hidden = false; $('#slip-done').hidden = true; });
 document.fonts.load('700 40px "Noto Sans Bengali"', 'ভোটার').then(() => document.fonts.ready).finally(redraw);
 redraw();
-const makeSlip = () => {
+let slipFile;
+const makeSlip = (info = []) => {
   redraw();
   const url = canvas.toDataURL('image/png');
+  // শেয়ারের ফাইল আগেই তৈরি রাখি, কারণ ফোন শুধু চাপের সাথে সাথেই শেয়ার খুলতে দেয়
+  slipFile = null;
+  canvas.toBlob((blob) => { if (blob) slipFile = new File([blob], 'voter-slip.png', { type: 'image/png' }); }, 'image/png');
+  $('#slip-info').hidden = $('#slip-back').hidden = !info.length;
+  $('#slip-info dl').replaceChildren(...info.map(([label, value]) => h('div', {}, h('dt', {}, label), h('dd', {}, value))));
+  $('#share-note').textContent = '';
   $('#slip-img').src = url;
   $('#slip-save').href = url;
   canvas.hidden = true;
@@ -172,6 +179,17 @@ const makeSlip = () => {
   $('#slip-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 slipForm.addEventListener('submit', (e) => { e.preventDefault(); makeSlip(); });
+$('#slip-back').addEventListener('click', () => $('#find-result').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('#slip-share').addEventListener('click', async () => {
+  const data = { files: [slipFile], title: 'ভোটার স্লিপ' };
+  if (!slipFile || !navigator.canShare?.(data)) {
+    $('#share-note').textContent = 'এই ব্রাউজার থেকে সরাসরি শেয়ার করা যায় না। ছবিটি ডাউনলোড করে পাঠান।';
+    return;
+  }
+  try { await navigator.share(data); } catch (err) {
+    if (err.name !== 'AbortError') $('#share-note').textContent = 'শেয়ার করা যায়নি। ছবিটি ডাউনলোড করে পাঠান।';
+  }
+});
 
 // ভোটার তালিকায় খোঁজা। শুধু নাম দিলে মিল থাকা কয়েকজন আসে, ভোটার নম্বর ছাড়া। জন্মতারিখও দিলে শুধু সেই ভোটার আসে, নম্বরসহ।
 const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
@@ -183,9 +201,13 @@ const findOut = $('#find-result');
 const tell = (text) => findOut.replaceChildren(h('p', { className: 'bad' }, text));
 const useVoter = (v) => {
   slipForm.reset();
-  const values = { name: v.name, voter: bn(v.voter ?? ''), serial: bn(v.serial), ward: v.ward, centre: v.centre ?? '', sex: v.sex, area: v.area };
+  const values = { name: v.name, voter: bn(v.voter ?? ''), serial: bn(v.serial), ward: v.ward, centre: v.centre ?? '', sex: v.sex, area: v.area, father: v.father ?? '', mother: v.mother ?? '' };
   for (const [key, value] of Object.entries(values)) slipForm.elements[key].value = value;
-  makeSlip();
+  makeSlip([
+    ['নাম', v.name], ['পিতা', v.father], ['মাতা', v.mother], ['জন্মসাল', v.born && bn(v.born)],
+    ['লিঙ্গ', v.sex === 'm' ? 'পুরুষ' : 'মহিলা'], ['ক্রমিক নম্বর', bn(v.serial)], ['ভোটার নম্বর', v.voter && bn(v.voter)],
+    ['ওয়ার্ড', `${bn(v.ward)} নং`], ['ভোটার এলাকা', v.area], ['ভোটকেন্দ্র', v.centre],
+  ].filter(([, value]) => value));
 };
 $('#find-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -216,8 +238,7 @@ $('#find-form').addEventListener('submit', async (e) => {
     const more = body.total > body.found.length ? [h('small', {}, `মোট ${bn(body.total)} জনের নাম মিলেছে, ${bn(body.found.length)} জন দেখানো হলো। নিজেকে না পেলে পুরো নাম, ওয়ার্ড বা জন্মতারিখ দিন।`)] : [];
     findOut.replaceChildren(...more, ...body.found.map((v) => h('button', { type: 'button', className: 'hit', onclick: () => useVoter(v) },
       h('span', { className: 'bubble' }, icon('user')),
-      h('span', {}, h('b', {}, v.name), h('small', {}, `ক্রমিক ${bn(v.serial)}, ${v.area}`), ...(v.born ? [h('small', {}, `জন্মসাল ${bn(v.born)}`)] : []), h('small', {}, 'স্লিপ দেখতে চাপুন')))));
-    if (body.found.length === 1) useVoter(body.found[0]);
+      h('span', {}, h('b', {}, v.name), ...[v.father && `পিতা: ${v.father}`, v.mother && `মাতা: ${v.mother}`, v.born && `জন্মসাল: ${bn(v.born)}`, v.area].filter(Boolean).map((line) => h('small', {}, line)), h('small', { className: 'more' }, 'বিস্তারিত দেখতে চাপুন')))));
   } catch (err) {
     tell(err.message === 'too_many' ? 'অনেকবার খোঁজা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।' : 'খোঁজা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
   } finally { btn.disabled = false; }

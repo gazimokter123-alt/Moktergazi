@@ -137,7 +137,7 @@
       <details class="fold" id="manual">
         <summary><span class="bubble"><svg class="ic" aria-hidden="true"><use href="#i-slip"/></svg></span><span><small>তালিকায় না পেলে</small><b>নিজে লিখে স্লিপ বানান</b></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary>
 <form id="slip-form" autocomplete="off">
-<input type="hidden" name="sex"><input type="hidden" name="area">
+<input type="hidden" name="sex"><input type="hidden" name="area"><input type="hidden" name="father"><input type="hidden" name="mother">
       <label class="full">ভোটারের নাম<input id="s-name" name="name" required maxlength="60"></label>
       <label>ভোটার নম্বর<input id="s-voter" name="voter" inputmode="numeric" maxlength="20"></label>
       <label>ক্রমিক নম্বর<input id="s-serial" name="serial" inputmode="numeric" maxlength="8"></label>
@@ -153,9 +153,15 @@
     <div class="paper">
       <canvas id="slip-canvas" width="1200" height="900" hidden role="img" aria-label="আপনার ভোটার স্লিপের নমুনা"></canvas>
       <div id="slip-done" hidden>
+        <div id="slip-info" hidden>
+          <h2 tabindex="-1">ভোটারের বিস্তারিত</h2>
+          <dl class="cells"></dl>
+        </div>
         <img id="slip-img" alt="তৈরি করা ভোটার স্লিপ">
         <p>স্লিপ তৈরি। ছবিটি চেপে ধরে রাখলে ফোনে সেভ করা যাবে।</p>
-        <p class="go"><a class="btn" id="slip-save" download="voter-slip.png">ছবি ডাউনলোড</a><button type="button" class="btn alt" id="slip-print">প্রিন্ট করুন</button></p>
+        <p class="go acts"><button type="button" class="btn alt" id="slip-print">প্রিন্ট</button><button type="button" class="btn alt" id="slip-share">শেয়ার</button><a class="btn" id="slip-save" download="voter-slip.png">ডাউনলোড</a></p>
+        <p id="share-note" class="hint" role="status"></p>
+        <button type="button" class="btn alt" id="slip-back" hidden>ফলাফলে ফিরে যান</button>
       </div>
     </div>
   </section>

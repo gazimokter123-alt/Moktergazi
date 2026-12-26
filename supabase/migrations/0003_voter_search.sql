@@ -1,5 +1,5 @@
 -- ভোটার তালিকা। private স্কিমায় থাকে, তাই API দিয়ে পড়া যায় না। শুধু find_voter() একজনের তথ্য ফেরত দেয়।
--- পিতা-মাতার নাম, ঠিকানা ও পেশা ইচ্ছা করেই রাখা হয়নি। তালিকার তথ্য কখনো GitHub-এ রাখবেন না।
+-- ঠিকানা ও পেশা ইচ্ছা করেই রাখা হয়নি। পিতা-মাতার নাম 0005-এ যোগ হয়েছে। তালিকার তথ্য কখনো GitHub-এ রাখবেন না।
 create extension if not exists fuzzystrmatch with schema extensions;
 
 create table private.voter_areas (

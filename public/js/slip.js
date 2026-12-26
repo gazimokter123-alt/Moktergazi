@@ -27,7 +27,9 @@ function picture(c, img, x, y, w, h, r, cover) {
 
 export function drawSlip(canvas, d, site, art = {}) {
   const W = (canvas.width = 1200);
-  const H = (canvas.height = 900);
+  // পিতা-মাতার নাম থাকলে এক সারি বাড়ে
+  const more = d.father || d.mother ? 136 : 0;
+  const H = (canvas.height = 900 + more);
   const c = canvas.getContext('2d');
   c.fillStyle = '#fff';
   c.fillRect(0, 0, W, H);
@@ -62,6 +64,11 @@ export function drawSlip(canvas, d, site, art = {}) {
   const num = (v) => bn(latin(v ?? ''));
   cell('ভোটারের নাম', d.name, 56, 340, 690);
   cell('ওয়ার্ড', d.ward && `${bn(d.ward)} নং`, 800, 340, 344);
+  if (more) {
+    cell('পিতা', d.father, 56, 476, 520);
+    cell('মাতা', d.mother, 624, 476, 520);
+    c.translate(0, more);
+  }
   cell('ভোটার নম্বর', num(d.voter), 56, 476, 690);
   cell('ক্রমিক নম্বর', `${num(d.serial)}${d.serial && d.sex ? (d.sex === 'm' ? ' (পুরুষ)' : ' (মহিলা)') : ''}`, 800, 476, 344, '#be123c');
   cell(!d.centre && d.area ? 'ভোটার এলাকা' : 'ভোটকেন্দ্র', d.centre || d.area, 56, 612, 690);
