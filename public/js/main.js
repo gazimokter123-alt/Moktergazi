@@ -36,6 +36,9 @@ if (site.phone) {
 }
 if (site.facebook) $('#contact').append(h('a', { href: site.facebook, rel: 'noopener' }, 'ফেসবুক পেজ'));
 
+// হোম পাতায় জায়গা বাঁচাতে শুধু লোগো, পুরো তথ্য #developer পাতায়
+$('#dev-name').textContent = developer.name;
+$('#dev-logos').append(...developer.links.map(([pic, label, , href]) => h('a', { href, target: '_blank', rel: 'noopener', title: label, ariaLabel: label, className: pic }, icon({ phone: 'l-wa', fb: 'l-fb' }[pic] ?? pic))));
 for (const box of document.querySelectorAll('[data-dev]')) box.append(
   h('p', { className: 'dev-name' }, h('span', { className: 'bubble' }, icon('code')), h('span', {}, h('b', {}, developer.name), h('small', {}, 'ওয়েবসাইট ডেভেলপার'))),
   ...developer.links.map(([pic, label, text, href]) => h('a', { href, target: '_blank', rel: 'noopener' },
