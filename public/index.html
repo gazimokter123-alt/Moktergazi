@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>চেয়ারম্যান প্রার্থীর ওয়েবসাইট</title>
+<meta name="claude:search" content="Draft Bangla campaign portfolio website for a Union Parishad chairman candidate, with labelled blanks for facts not yet given. Has an election countdown, biography, pledges, a voter slip maker, a voter guide and a form to report local problems. Mustard-field illustration in yellow, deep green and red.">
+<meta name="description" content="ইউনিয়ন পরিষদ চেয়ারম্যান পদপ্রার্থীর পরিচয়, অঙ্গীকার, ভোটার স্লিপ ও ভোটার নির্দেশিকা।">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<p id="draft">খসড়া: দাগ দেওয়া ঘরগুলোতে প্রার্থীর আসল তথ্য বসবে।</p>
+<header>
+  <a class="brand" href="#top" data-t="name"></a>
+  <nav aria-label="প্রধান মেনু">
+    <a href="#about">পরিচয়</a><a href="#pledges">অঙ্গীকার</a><a href="#slip">ভোটার স্লিপ</a><a href="#guide">নির্দেশিকা</a><a href="#problem">সমস্যা জানান</a>
+  </nav>
+</header>
+<main id="top">
+  <section class="hero">
+    <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="wrap">
+      <div class="words">
+        <h1 data-t="name"></h1>
+        <p class="post">চেয়ারম্যান পদপ্রার্থী</p>
+        <p class="place"><span data-t="union"></span> ইউনিয়ন পরিষদ<br><span data-t="upazila"></span></p>
+        <p class="go"><a class="btn" href="#slip">ভোটার স্লিপ বানান</a><a class="btn alt" href="#problem">সমস্যা জানান</a></p>
+      </div>
+      <div class="board">
+        <div id="photo"><svg viewBox="0 0 300 340" role="img" aria-label="প্রার্থীর ছবির জায়গা"><rect width="300" height="340" fill="#dfe6cf"/><path d="M20 340c0-92 52-124 130-124s130 32 130 124z" fill="#7d9a86"/><path d="M112 190h76v44c-20 26-56 26-76 0z" fill="#5f806c"/><ellipse cx="150" cy="136" rx="62" ry="76" fill="#7d9a86"/><text x="150" y="318" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">প্রার্থীর ছবি</text></svg></div>
+        <p id="symbol"><span>প্রতীক</span> <b data-t="symbol"></b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="count" aria-labelledby="clock-title">
+    <div class="wrap">
+      <div>
+        <h2 id="clock-title">নির্বাচনের বাকি</h2>
+        <p id="date"></p>
+        <p id="date-note">নমুনা তারিখ (ইসির দ্বিতীয় ধাপ)। আপনার ইউনিয়নের তারিখ জানালে বদলে যাবে।</p>
+      </div>
+      <div id="clock" role="timer">
+        <p class="days"><b id="c-d"></b>দিন</p><p><b id="c-h"></b>ঘণ্টা</p><p><b id="c-m"></b>মিনিট</p><p><b id="c-s"></b>সেকেন্ড</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap">
+      <h2>প্রার্থীর পরিচয়</h2>
+      <p class="lead" data-t="intro"></p>
+      <div class="three">
+        <div><h3>ব্যক্তিগত</h3><dl id="personal"></dl></div>
+        <div><h3>রাজনৈতিক</h3><dl id="political"></dl></div>
+        <div><h3>সামাজিক</h3><dl id="social"></dl></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pledges" class="pledges">
+    <div class="wrap">
+      <h2>আমার অঙ্গীকার</h2>
+      <p id="pledge-note">এগুলো নমুনা লেখা। প্রার্থী দেখে অনুমোদন বা বদল করবেন।</p>
+      <ul id="pledge-list"></ul>
+    </div>
+  </section>
+
+  <section id="slip" class="slip">
+    <div class="wrap">
+      <div>
+        <h2>নিজের ভোটার স্লিপ বানান</h2>
+        <p>ভোটকেন্দ্রে নাম দ্রুত খুঁজে পেতে স্লিপটি সঙ্গে রাখুন। আপনার লেখা তথ্য শুধু আপনার ফোনেই থাকে, আমাদের কাছে আসে না।</p>
+        <form id="slip-form" autocomplete="off">
+          <label class="full">ভোটারের নাম<input id="s-name" name="name" required maxlength="60"></label>
+          <label>ভোটার নম্বর<input id="s-voter" name="voter" inputmode="numeric" maxlength="20"></label>
+          <label>ক্রমিক নম্বর<input id="s-serial" name="serial" inputmode="numeric" maxlength="8"></label>
+          <label>ওয়ার্ড<select id="s-ward" class="ward" name="ward" required><option value="">বেছে নিন</option></select></label>
+          <label>কক্ষ নম্বর<input id="s-room" name="room" inputmode="numeric" maxlength="6"></label>
+          <label class="full">ভোটকেন্দ্রের নাম<input id="s-centre" name="centre" maxlength="80"></label>
+          <p class="hint full">এনআইডি নম্বর দেবেন না, এর দরকার নেই। ভোটার নম্বর ও কেন্দ্র না জানলে নির্বাচন কমিশনের হটলাইন ১০৫-এ ফোন করুন।</p>
+          <button class="btn full">স্লিপ তৈরি করুন</button>
+        </form>
+      </div>
+      <div class="paper">
+        <canvas id="slip-canvas" width="1200" height="760" role="img" aria-label="আপনার ভোটার স্লিপের নমুনা"></canvas>
+        <div id="slip-done" hidden>
+          <p>স্লিপ তৈরি। ছবিটি চেপে ধরে রাখলে ফোনে সেভ করা যাবে।</p>
+          <img id="slip-img" alt="তৈরি করা ভোটার স্লিপ">
+          <p class="go"><a class="btn" id="slip-save" download="voter-slip.png">ছবি ডাউনলোড</a><button type="button" class="btn alt" id="slip-print">প্রিন্ট করুন</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guide" class="guide">
+    <div class="wrap">
+      <h2>ভোটার নির্দেশিকা</h2>
+      <div class="cols">
+        <div>
+          <h3>ভোটের দিন যা করবেন</h3>
+          <ol>
+            <li><b>কেন্দ্রে যান।</b> নিজের ভোটকেন্দ্র আগেই জেনে নিন এবং লাইনে দাঁড়ান।</li>
+            <li><b>পরিচয় মেলান।</b> পোলিং কর্মকর্তাকে নাম ও ভোটার নম্বর বলুন। স্লিপ থাকলে তালিকায় নাম দ্রুত পাওয়া যায়।</li>
+            <li><b>ব্যালট নিন।</b> আঙুলে অমোচনীয় কালি লাগানোর পর তিনটি ব্যালট পাবেন: চেয়ারম্যান, সংরক্ষিত আসনের সদস্য ও সাধারণ সদস্য।</li>
+            <li><b>গোপন কক্ষে সিল দিন।</b> প্রতিটি ব্যালটে পছন্দের একজনের প্রতীকের ওপর একটি সিল দিন।</li>
+            <li><b>ভাঁজ করে বাক্সে ফেলুন।</b> কালি যেন অন্য প্রতীকে না লাগে, সেভাবে ভাঁজ করুন।</li>
+          </ol>
+        </div>
+        <div class="side">
+          <h3>ভোটের সময়</h3>
+          <p data-t="votingHours"></p>
+          <h3>কেন্দ্র ও ভোটার নম্বর জানতে</h3>
+          <p>নির্বাচন কমিশনের হটলাইন <a href="tel:105">১০৫</a> অথবা ওয়েবসাইট <a href="https://ecs.gov.bd" rel="noopener">ecs.gov.bd</a></p>
+          <h3>ব্যালট বাতিল হতে পারে যদি</h3>
+          <p>একাধিক প্রতীকে সিল পড়ে, কোনো প্রতীকে সিল না থাকে, অথবা কাকে ভোট দিয়েছেন বোঝা না যায়।</p>
+          <h3>মনে রাখুন</h3>
+          <p>গোপন কক্ষে ছবি তুলবেন না। টাকা বা উপহার নিয়ে ভোট দেওয়া অপরাধ। আপনার ভোট গোপন, কাউকে বলতে আপনি বাধ্য নন।</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem" class="problem">
+    <div class="wrap">
+      <div>
+        <h2>আপনার এলাকার সমস্যা জানান</h2>
+        <p>রাস্তা, পানি, ভাতা বা অন্য যেকোনো সমস্যা লিখুন। নাম ও ফোন নম্বর না দিলেও চলবে।</p>
+        <p>আপনার লেখা ওয়েবসাইটে প্রকাশ করা হয় না। শুধু প্রার্থীর অনুমোদিত ব্যক্তি দেখতে পারেন।</p>
+        <p class="urgent">জরুরি বিপদে ৯৯৯ নম্বরে ফোন করুন।</p>
+      </div>
+      <form id="problem-form" novalidate>
+        <label>ওয়ার্ড<select id="p-ward" class="ward" name="ward"><option value="">বেছে নিন</option></select></label>
+        <label>সমস্যার ধরন<select id="p-category" name="category"><option value="">বেছে নিন</option></select></label>
+        <label class="full">সমস্যার বিবরণ<textarea id="p-details" name="details" rows="5" maxlength="2000" placeholder="কোথায়, কী সমস্যা, কত দিন ধরে"></textarea></label>
+        <label>নাম (ঐচ্ছিক)<input id="p-name" name="name" maxlength="80" autocomplete="name"></label>
+        <label>মোবাইল (ঐচ্ছিক)<input id="p-phone" name="phone" inputmode="tel" maxlength="18" autocomplete="tel"></label>
+        <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="btn full">সমস্যা পাঠান</button>
+        <p id="problem-result" class="full" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div><b data-t="name"></b><p>চেয়ারম্যান পদপ্রার্থী, <span data-t="union"></span> ইউনিয়ন পরিষদ</p></div>
+    <div><p id="phone" data-t="phone"></p><p data-t="office"></p><p id="facebook"></p></div>
+  </div>
+</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
