@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-<header><span class="brand">এডমিন প্যানেল</span><nav id="top" hidden><a href="./">সাইট দেখুন</a><a href="#" id="logout">বের হন</a></nav></header>
+<header><span class="brand"><b>এডমিন প্যানেল</b></span><nav id="top" hidden><a href="./">সাইট দেখুন</a><a href="#" id="logout">বের হন</a></nav></header>
 
 <main class="wrap">
   <form id="login" hidden>
@@ -46,6 +46,7 @@
       <label>ইউনিয়নের নাম<input id="e-union" name="union" maxlength="60" placeholder="শুধু নাম, যেমন: রামপুর"></label>
       <label>উপজেলা ও জেলা<input id="e-upazila" name="upazila" maxlength="80"></label>
       <label class="full">সংক্ষিপ্ত পরিচয়<textarea id="e-intro" name="intro" rows="4" maxlength="600"></textarea></label>
+      <label class="full">স্লোগান<input id="e-slogan" name="slogan" maxlength="80"></label>
       <div class="pic" data-pic="photo"><b>প্রার্থীর ছবি</b><img alt="" hidden><label class="btn alt">ছবি বাছুন<input type="file" accept="image/*"></label><button type="button" class="link" hidden>ছবি সরান</button></div>
       <div class="pic" data-pic="symbolImage"><b>প্রতীকের ছবি</b><img alt="" hidden><label class="btn alt">ছবি বাছুন<input type="file" accept="image/*"></label><button type="button" class="link" hidden>ছবি সরান</button></div>
       <label class="full">প্রতীকের নাম<input id="e-symbol" name="symbol" maxlength="40"></label>
@@ -62,6 +63,13 @@
     <form class="tab" id="t-pledges" data-save>
       <p class="full" id="sample-note">এগুলো নমুনা লেখা। দেখে বদলে সেভ করুন। সেভ না করলে প্রকাশিত সাইটে অঙ্গীকার দেখাবে না।</p>
       <fieldset class="full rows" data-rows="pledges"><legend>অঙ্গীকার</legend></fieldset>
+      <button class="btn full">সেভ করুন</button>
+    </form>
+
+    <form class="tab" id="t-gallery" data-save>
+      <p class="full">প্রচারণার ছবি দিন, সর্বোচ্চ ২৪টি। প্রথম চারটি হোম পাতায় দেখাবে।</p>
+      <div class="full" id="shots"></div>
+      <label class="btn alt full file">ছবি যোগ করুন<input type="file" accept="image/*" multiple id="shot-add"></label>
       <button class="btn full">সেভ করুন</button>
     </form>
 

@@ -3,7 +3,7 @@ import { $, bn, latin, h, CATEGORIES } from './util.js';
 import { merge } from './site.js';
 
 const STATUS = { new: 'নতুন', seen: 'দেখা হয়েছে', done: 'সমাধান হয়েছে' };
-const TABS = { problems: 'সমস্যা', main: 'মূল তথ্য', bio: 'পরিচিতি', pledges: 'অঙ্গীকার', vote: 'ভোট ও যোগাযোগ' };
+const TABS = { problems: 'সমস্যা', main: 'মূল তথ্য', bio: 'পরিচিতি', pledges: 'অঙ্গীকার', gallery: 'গ্যালারি', vote: 'ভোট ও যোগাযোগ' };
 const PAGE = 50;
 
 let msgTimer;
@@ -140,6 +140,11 @@ const addRow = (box, [first, second] = ['', '']) => {
 for (const box of document.querySelectorAll('[data-rows]'))
   box.append(h('button', { type: 'button', className: 'btn alt add', onclick: () => $('input', addRow(box)).focus() }, 'আরেকটি যোগ করুন'));
 
+const shot = (url) => {
+  const box = h('div', { className: 'shot' }, h('img', { src: url, alt: 'গ্যালারির ছবি' }), h('button', { type: 'button', className: 'link', onclick: () => box.remove() }, 'সরান'));
+  return box;
+};
+
 function fill(data) {
   const site = merge(data);
   for (const el of document.querySelectorAll('[data-save] [name]')) el.value = data[el.name] ?? '';
@@ -150,6 +155,7 @@ function fill(data) {
   $('#sample-note').hidden = site.hasPledges;
   showPic('photo', data.photo);
   showPic('symbolImage', data.symbolImage);
+  $('#shots').replaceChildren(...site.gallery.map(shot));
 }
 
 for (const form of document.querySelectorAll('[data-save]')) form.addEventListener('submit', async (e) => {
@@ -159,6 +165,7 @@ for (const form of document.querySelectorAll('[data-save]')) form.addEventListen
   for (const box of form.querySelectorAll('[data-rows]'))
     patch[box.dataset.rows] = [...box.querySelectorAll('.row')]
       .map((r) => [$('input', r).value.trim(), $('textarea', r).value.trim()]).filter(([a, b]) => a || b);
+  if (form.id === 't-gallery') patch.gallery = [...$('#shots').querySelectorAll('img')].map((img) => img.src);
   if (form.id === 't-main') Object.assign(patch, pics);
   const btn = $('button.full', form);
   btn.disabled = true;
@@ -177,6 +184,13 @@ const shrink = async (file, max, type) => {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise((ok) => c.toBlob(ok, type, 0.86));
 };
+const upload = async (file, kind) => {
+  const png = kind === 'symbol';
+  const blob = await shrink(file, png ? 500 : 1100, png ? 'image/png' : 'image/jpeg').catch(() => { throw new Error('এই ছবি খোলা যায়নি। JPG বা PNG ছবি দিন।'); });
+  const name = `${kind}-${Date.now()}.${png ? 'png' : 'jpg'}`;
+  await api(`/storage/v1/object/site/${name}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+  return `${SUPABASE_URL}/storage/v1/object/public/site/${name}`;
+};
 for (const box of document.querySelectorAll('[data-pic]')) {
   const key = box.dataset.pic;
   $('.link', box).addEventListener('click', () => { showPic(key, null); msg('সেভ চাপলে ছবি সরে যাবে।'); });
@@ -185,16 +199,26 @@ for (const box of document.querySelectorAll('[data-pic]')) {
     e.target.value = '';
     if (!file) return;
     msg('ছবি উঠছে…');
-    const symbol = key === 'symbolImage';
     try {
-      const blob = await shrink(file, symbol ? 500 : 1100, symbol ? 'image/png' : 'image/jpeg').catch(() => { throw new Error('এই ছবি খোলা যায়নি। JPG বা PNG ছবি দিন।'); });
-      const name = `${symbol ? 'symbol' : 'photo'}-${Date.now()}.${symbol ? 'png' : 'jpg'}`;
-      await api(`/storage/v1/object/site/${name}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
-      showPic(key, `${SUPABASE_URL}/storage/v1/object/public/site/${name}`);
+      showPic(key, await upload(file, key === 'symbolImage' ? 'symbol' : 'photo'));
       msg('ছবি উঠেছে। এখন "সেভ করুন" চাপুন।');
     } catch (err) { msg(err.message, true); }
   });
 }
+$('#shot-add').addEventListener('change', async (e) => {
+  const input = e.target;
+  const files = [...input.files];
+  input.value = '';
+  if ($('#shots').children.length + files.length > 24) return msg('সর্বোচ্চ ২৪টি ছবি রাখা যায়।', true);
+  input.disabled = true;
+  try {
+    for (const [i, file] of files.entries()) {
+      msg(`ছবি উঠছে: ${bn(i + 1)}/${bn(files.length)}`);
+      $('#shots').append(shot(await upload(file, 'gallery')));
+    }
+    if (files.length) msg('ছবি উঠেছে। এখন "সেভ করুন" চাপুন।');
+  } catch (err) { msg(err.message, true); } finally { input.disabled = false; }
+});
 
 // ---------- জনগণের সমস্যা ----------
 const options = (sel, map) => { for (const [value, label] of Object.entries(map)) sel.append(h('option', { value }, label)); };

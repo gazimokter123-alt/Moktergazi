@@ -1,7 +1,7 @@
 import { bn, latin, longDate } from './util.js';
 
-const F = '"Anek Bangla", "Noto Sans Bengali", sans-serif';
-const INK = '#12372a';
+const F = '"Noto Sans Bengali", sans-serif';
+const INK = '#0f172a';
 
 // লেখা জায়গায় না ধরলে অক্ষর ছোট করে
 function text(c, value, x, y, max, size, weight = 600, color = INK) {
@@ -10,47 +10,66 @@ function text(c, value, x, y, max, size, weight = 600, color = INK) {
   c.fillText(value, x, y, max);
 }
 
-export function drawSlip(canvas, d, site) {
+// ছবি কেটে ঘর ভরায় (cover), অথবা পুরোটা ঘরে ধরায় (contain)
+function picture(c, img, x, y, w, h, r, cover) {
+  const k = Math[cover ? 'max' : 'min'](w / img.naturalWidth, h / img.naturalHeight);
+  const iw = img.naturalWidth * k;
+  const ih = img.naturalHeight * k;
+  c.save();
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+  c.fillStyle = '#fff';
+  c.fill();
+  c.clip();
+  c.drawImage(img, x + (w - iw) / 2, y + (cover ? 0 : (h - ih) / 2), iw, ih);
+  c.restore();
+}
+
+export function drawSlip(canvas, d, site, art = {}) {
   const W = (canvas.width = 1200);
-  const H = (canvas.height = 760);
+  const H = (canvas.height = 900);
   const c = canvas.getContext('2d');
   c.fillStyle = '#fff';
   c.fillRect(0, 0, W, H);
-  c.strokeStyle = INK;
-  c.lineWidth = 6;
-  c.strokeRect(16, 16, W - 32, H - 32);
-  c.fillStyle = INK;
-  c.fillRect(16, 16, W - 32, 118);
-  text(c, 'ভোটার স্লিপ', 52, 96, 420, 62, 800, '#fff');
-  c.textAlign = 'right';
-  text(c, site.union ? `${site.union} ইউনিয়ন পরিষদ নির্বাচন` : 'ইউনিয়ন পরিষদ নির্বাচন', W - 52, 90, 640, 38, 600, '#ffd91f');
-  c.textAlign = 'left';
 
-  const cell = (label, value, x, y, w) => {
-    text(c, label, x, y, w, 27, 500, '#4b6158');
-    if (value) text(c, value, x, y + 50, w, 44, 700);
+  const g = c.createLinearGradient(0, 270, W, 0);
+  g.addColorStop(0, '#022c22');
+  g.addColorStop(0.55, '#065f46');
+  g.addColorStop(1, '#0d9488');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, 270);
+  const left = art.photo ? 270 : 56;
+  const right = art.symbolImage ? 230 : 56;
+  if (art.photo) picture(c, art.photo, 56, 30, 176, 210, 28, true);
+  if (art.symbolImage) picture(c, art.symbolImage, W - 206, 60, 150, 150, 75, false);
+  const room = W - left - right;
+  text(c, `চেয়ারম্যান পদপ্রার্থী${site.union ? `, ${site.union} ইউনিয়ন পরিষদ` : ''}`, left, 84, room, 32, 500, '#d1fae5');
+  text(c, site.name ?? 'প্রার্থীর নাম', left, 162, room, 64, 800, '#fff');
+  text(c, `প্রতীক: ${site.symbol ?? 'বরাদ্দের পর বসবে'}`, left, 224, room, 36, 600, '#fcd34d');
+
+  const cell = (label, value, x, y, w, color) => {
+    text(c, label, x, y, w, 28, 500, '#526074');
+    if (value) text(c, value, x, y + 54, w, 44, 700, color);
+    c.strokeStyle = value ? '#e2e8f0' : '#94a3b8';
     c.lineWidth = 2;
     c.setLineDash(value ? [] : [6, 7]);
     c.beginPath();
-    c.moveTo(x, y + 68);
-    c.lineTo(x + w, y + 68);
+    c.moveTo(x, y + 80);
+    c.lineTo(x + w, y + 80);
     c.stroke();
     c.setLineDash([]);
   };
   const num = (v) => bn(latin(v ?? ''));
-  cell('ভোটারের নাম', d.name, 52, 186, 700);
-  cell('ওয়ার্ড', d.ward && `${bn(d.ward)} নং`, 800, 186, 348);
-  cell('ভোটার নম্বর', num(d.voter), 52, 306, 700);
-  cell('ক্রমিক নম্বর', num(d.serial), 800, 306, 348);
-  cell('ভোটকেন্দ্র', d.centre, 52, 426, 700);
-  cell('কক্ষ নম্বর', num(d.room), 800, 426, 348);
+  cell('ভোটারের নাম', d.name, 56, 340, 690);
+  cell('ওয়ার্ড', d.ward && `${bn(d.ward)} নং`, 800, 340, 344);
+  cell('ভোটার নম্বর', num(d.voter), 56, 476, 690);
+  cell('ক্রমিক নম্বর', num(d.serial), 800, 476, 344, '#be123c');
+  cell('ভোটকেন্দ্র', d.centre, 56, 612, 690);
+  cell('কক্ষ নম্বর', num(d.room), 800, 612, 344);
 
-  c.fillStyle = '#ffd91f';
-  c.fillRect(19, 540, W - 38, 201);
-  text(c, 'ভোটের দিন', 52, 596, 400, 27, 500);
-  text(c, site.hasDate ? longDate(site.electionDate) : 'তারিখ চূড়ান্ত হলে বসবে', 52, 648, 560, 42, 800);
-  text(c, 'ভোট দেওয়া আপনার অধিকার।', 52, 704, 560, 30, 500);
-  text(c, 'চেয়ারম্যান পদপ্রার্থী', 680, 596, 460, 27, 500);
-  text(c, site.name ?? 'প্রার্থীর নাম', 680, 648, 460, 42, 800);
-  text(c, `প্রতীক: ${site.symbol ?? 'বরাদ্দের পর বসবে'}`, 680, 704, 460, 32, 600);
+  c.fillStyle = '#ecfdf5';
+  c.fillRect(0, 740, W, 160);
+  text(c, 'ভোটের দিন', 56, 800, 400, 28, 500, '#526074');
+  text(c, site.hasDate ? longDate(site.electionDate) : 'তারিখ চূড়ান্ত হলে বসবে', 56, 854, 690, 42, 800, '#064e3b');
+  text(c, 'ভোটার স্লিপ', 800, 840, 344, 52, 800, '#047857');
 }

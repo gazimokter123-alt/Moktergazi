@@ -11,6 +11,8 @@ export const site = {
   facebook: null,
   office: null,
   intro: null,
+  slogan: null,
+  gallery: [], // ছবির ঠিকানা
 
   // ভোটের দিন, বাংলাদেশ সময়। এটি নমুনা, প্যানেল থেকে আসল তারিখ বসে।
   electionDate: '2027-02-04',
