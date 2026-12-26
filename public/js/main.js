@@ -1,3 +1,4 @@
+import { developer } from './content.js';
 import { loadSite } from './site.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { $, bn, latin, h, CATEGORIES, longDate, shortDate } from './util.js';
@@ -35,6 +36,11 @@ if (site.phone) {
 }
 if (site.facebook) $('#contact').append(h('a', { href: site.facebook, rel: 'noopener' }, 'ফেসবুক পেজ'));
 
+for (const box of document.querySelectorAll('[data-dev]')) box.append(
+  h('p', { className: 'dev-name' }, h('span', { className: 'bubble' }, icon('code')), h('span', {}, h('b', {}, developer.name), h('small', {}, 'ওয়েবসাইট ডেভেলপার'))),
+  ...developer.links.map(([pic, label, text, href]) => h('a', { href, target: '_blank', rel: 'noopener' },
+    h('span', { className: 'bubble soft' }, icon(pic)), h('span', {}, h('small', {}, label), h('b', {}, text)))));
+
 for (const group of ['personal', 'political', 'social']) {
   const rows = site[group].filter(([, value]) => value || !published);
   $(`#${group}`).append(...rows.map(([term, value]) => h('div', {}, h('dt', {}, term), h('dd', {}, value || blank('তথ্য বসবে')))));
@@ -66,6 +72,7 @@ if (shots.length > 4) {
 
 // প্রকাশিত সাইটে খালি বা নমুনা অংশ দেখানো হয় না
 const has = {
+  developer: true,
   voter: true,
   ...site,
   date: site.hasDate,

@@ -36,3 +36,14 @@ export const site = {
     ['ন্যায্য ভাতা ও সালিশ', 'ভাতার তালিকা হবে যোগ্যতা দেখে, আর গ্রাম আদালতে সবার কথা শোনা হবে।'],
   ],
 };
+
+// ওয়েবসাইট নির্মাতার তথ্য। শুধু এই ফাইলে বদলায়, এডমিন প্যানেল থেকে নয়। [আইকন, নাম, যা দেখাবে, লিংক]
+export const developer = {
+  name: 'Mirza Alamin',
+  links: [
+    ['phone', 'হোয়াটসঅ্যাপ', '01407133556', 'https://wa.me/8801407133556'],
+    ['fb', 'ফেসবুক', 'প্রোফাইল দেখুন', 'https://www.facebook.com/share/1HQcyB3f7X/'],
+    ['flag', 'ফেসবুক পেজ', 'পেজ দেখুন', 'https://www.facebook.com/share/1TzMf35sD3/'],
+    ['globe', 'ওয়েবসাইট', 'www.mirzaalamin.info', 'https://www.mirzaalamin.info/#top'],
+  ],
+};
