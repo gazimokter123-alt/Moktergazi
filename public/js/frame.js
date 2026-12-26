@@ -3,8 +3,8 @@ import { $, h } from './util.js';
 // প্রোফাইল ফ্রেম: সমর্থকের ছবির ওপর img/frame.webp বসে। প্যানেলে প্রতীক দিলে সেটা ডান পাশে নিজে থেকেই আসে।
 // সব কাজ ফোনেই হয়, ছবি কোথাও পাঠানো হয় না।
 const SIZE = 1080;
-const HOLE = { x: 540, y: 400, r: 322 };
-const MARK = { x: 885, y: 535, r: 112 };
+const HOLE = { x: 540, y: 402, r: 358 };
+const MARK = { x: 912, y: 540, r: 108 };
 
 const load = (src, cors) => {
   const img = h('img', { ...(cors && { crossOrigin: 'anonymous' }), src });
@@ -71,6 +71,8 @@ export const startFrame = (site) => {
   const zoom = $('#frame-zoom');
   const note = $('#frame-note');
   const at = { x: 0, y: 0 };
+  const room = { x: 0, y: 0 }; // কোন দিকে কতটা সরানো যায়
+  const slide = { x: $('#frame-x'), y: $('#frame-y') };
   let base;
   let mark;
   let photo;
@@ -82,9 +84,13 @@ export const startFrame = (site) => {
       // ছবি সব সময় গোল জায়গাটা পুরো ঢেকে রাখে
       const k = ((HOLE.r * 2) / Math.min(photo.width, photo.height)) * zoom.value;
       const [w, t] = [photo.width * k, photo.height * k];
-      const keep = (v, side) => Math.max(-(side / 2 - HOLE.r), Math.min(side / 2 - HOLE.r, v));
-      at.x = keep(at.x, w);
-      at.y = keep(at.y, t);
+      room.x = w / 2 - HOLE.r;
+      room.y = t / 2 - HOLE.r;
+      for (const d of ['x', 'y']) {
+        at[d] = Math.max(-room[d], Math.min(room[d], at[d]));
+        slide[d].disabled = room[d] < 1;
+        slide[d].value = room[d] < 1 ? 0 : at[d] / room[d];
+      }
       c.drawImage(photo, HOLE.x + at.x - w / 2, HOLE.y + at.y - t / 2, w, t);
     }
     if (base) c.drawImage(base, 0, 0, SIZE, SIZE);
@@ -128,7 +134,7 @@ export const startFrame = (site) => {
       return;
     }
     Object.assign(at, { x: 0, y: 0 });
-    zoom.value = 1.2; // একটু বড়, যাতে শুরু থেকেই সব দিকে সরানো যায়
+    zoom.value = 1.25; // একটু বড়, যাতে শুরু থেকেই সব দিকে সরানো যায়
     note.textContent = 'আপনার ছবি শুধু এই ফোনেই থাকে, কোথাও পাঠানো হয় না।';
     $('#frame-pick span').textContent = 'অন্য ছবি বাছুন';
     $('#frame-pick').classList.add('alt');
@@ -138,6 +144,10 @@ export const startFrame = (site) => {
   });
   zoom.addEventListener('input', draw);
   zoom.addEventListener('change', finish);
+  for (const d of ['x', 'y']) {
+    slide[d].addEventListener('input', () => { at[d] = slide[d].value * room[d]; draw(); });
+    slide[d].addEventListener('change', finish);
+  }
 
   // এক আঙুলে টানলে ছবি সরে, দুই আঙুলে বড়-ছোটও হয়
   const fingers = new Map();

@@ -221,8 +221,10 @@
       <canvas id="frame-canvas" width="1080" height="1080" role="img" aria-label="ফ্রেমসহ আপনার ছবির নমুনা"></canvas>
       <label class="btn" id="frame-pick"><span>ছবি বাছুন</span><input type="file" accept="image/*"></label>
       <div id="frame-tools" hidden>
-        <label>ছবি ছোট বা বড় করুন<input type="range" id="frame-zoom" min="1" max="4" step="any" value="1"></label>
-        <p class="hint">ছবির ওপর দুই আঙুল দিয়ে বড়-ছোট করুন, টেনে ডানে-বামে সরান।</p>
+        <label><span>ছোট</span><input type="range" id="frame-zoom" aria-label="ছোট বা বড় করুন" min="1" max="4" step="any" value="1"><span>বড়</span></label>
+        <label><span>বামে</span><input type="range" id="frame-x" aria-label="ডানে বা বামে সরান" min="-1" max="1" step="any" value="0"><span>ডানে</span></label>
+        <label><span>উপরে</span><input type="range" id="frame-y" aria-label="উপরে বা নিচে সরান" min="-1" max="1" step="any" value="0"><span>নিচে</span></label>
+        <p class="hint">চাইলে ছবির ওপর দুই আঙুল দিয়েও বড়-ছোট করা ও সরানো যায়।</p>
         <p class="go two"><button type="button" class="btn alt" id="frame-share">শেয়ার</button><a class="btn" id="frame-save" download="moktar-gazi-frame.jpg">ডাউনলোড</a></p>
       </div>
       <p id="frame-note" class="hint" role="status">আপনার ছবি শুধু এই ফোনেই থাকে, কোথাও পাঠানো হয় না।</p>
