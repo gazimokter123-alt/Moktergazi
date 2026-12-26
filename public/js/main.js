@@ -6,6 +6,7 @@ import { drawSlip } from './slip.js';
 import { startFrame } from './frame.js';
 import { startProblem } from './problem.js';
 import { startStatus } from './status.js';
+import { startServices } from './services.js';
 
 const { site, state, published } = await loadSite();
 document.body.classList.remove('loading');
@@ -81,8 +82,13 @@ const has = {
   developer: true,
   frame: true,
   solution: true,
+  services: true,
+  idea: true,
   voter: true,
   ...site,
+  aid: site.aid.length,
+  river: site.river.length,
+  abroad: site.abroad.length,
   date: site.hasDate,
   pledges: site.hasPledges && site.pledges.length,
   gallery: shots.length,
@@ -100,6 +106,8 @@ if (site.symbol) $('#vote-for').replaceChildren(h('small', {}, 'ভোট দি
 // প্রতিটি অংশ আলাদা পাতার মতো খোলে, ঠিকানা #slip, #guide ইত্যাদি
 const sheet = $('#sheet');
 const views = [...document.querySelectorAll('.view')];
+const toServices = ['#services', 'নাগরিক সেবায় ফিরুন'];
+const PARENT = { voter: ['#slip', 'খোঁজার পাতায় ফিরুন'], aid: toServices, river: toServices, abroad: toServices, idea: toServices };
 let slipReady = false; // স্লিপ তৈরি হলে তবেই #voter পাতা খোলে
 let resultsAt = 0;
 const show = (moved) => {
@@ -110,8 +118,9 @@ const show = (moved) => {
   for (const v of views) v.hidden = v !== view;
   const tab = view.id === 'voter' ? 'slip' : view.id;
   $('#back').hidden = view === views[0];
-  $('#back').href = view.id === 'voter' ? '#slip' : '#top';
-  $('#back').ariaLabel = view.id === 'voter' ? 'খোঁজার পাতায় ফিরুন' : 'হোমে ফিরুন';
+  const [up, upLabel] = PARENT[view.id] ?? ['#top', 'হোমে ফিরুন'];
+  $('#back').href = up;
+  $('#back').ariaLabel = upLabel;
   $('header .pill').hidden = tab === 'slip';
   for (const a of document.querySelectorAll('nav a')) a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   sheet.close();
@@ -316,3 +325,4 @@ $('#slip-print').addEventListener('click', () => window.print());
 
 startProblem();
 startStatus();
+startServices(site);

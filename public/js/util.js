@@ -10,6 +10,13 @@ export const CATEGORIES = {
   road: 'রাস্তা ও কালভার্ট', water: 'পানি ও পয়ঃনিষ্কাশন', electricity: 'বিদ্যুৎ', health: 'স্বাস্থ্য',
   education: 'শিক্ষা', security: 'নিরাপত্তা ও মাদক', service: 'পরিষদের সেবা ও ভাতা', other: 'অন্যান্য',
 };
+// সব ধরনের বার্তার নাম। মতামত সমস্যার তালিকায় আসে না, প্যানেলে আলাদা ঘরে থাকে
+export const KINDS = { ...CATEGORIES, idea: 'মতামত ও পরামর্শ' };
+// খালি হলে '', ভুল হলে null
+export const mobile = (text) => {
+  const phone = latin(text).replace(/[\s-]/g, '').replace(/^\+?88(?=01)/, '');
+  return !phone || /^01[3-9]\d{8}$/.test(phone) ? phone : null;
+};
 const date = (iso, more) => new Intl.DateTimeFormat('bn-BD', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka', ...more })
   .format(new Date(`${iso}T12:00:00+06:00`));
 export const longDate = (iso) => date(iso, { weekday: 'long' });

@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, bn, latin, h, shrink } from './util.js';
+import { $, bn, h, mobile, shrink } from './util.js';
 
 // সমস্যা জানান। আগে লেখা যায়, তারপর ছবি ও ভিডিও, যাতে নেট কেটে গেলেও লেখাটা পৌঁছায়।
 // ফাইল গোপন জায়গায় থাকে, শুধু এডমিন দেখতে পারেন (supabase/migrations/0007_problem_files.sql)।
@@ -120,8 +120,8 @@ export const startProblem = () => {
       if (!f.ward || !f.category) return say('ওয়ার্ড ও সমস্যার ধরন বেছে নিন।');
       if (f.details.trim().length < 10) return say('সমস্যাটি আরেকটু খুলে লিখুন।');
     }
-    const phone = latin(f.phone).replace(/[\s-]/g, '').replace(/^\+?88(?=01)/, '');
-    if (!waiting && phone && !/^01[3-9]\d{8}$/.test(phone)) return say('মোবাইল নম্বরটি ঠিক নেই। ১১ সংখ্যার নম্বর দিন, অথবা ঘরটি খালি রাখুন।');
+    const phone = mobile(f.phone);
+    if (!waiting && phone === null) return say('মোবাইল নম্বরটি ঠিক নেই। ১১ সংখ্যার নম্বর দিন, অথবা ঘরটি খালি রাখুন।');
     out.hidden = true;
     lock(true);
     try {

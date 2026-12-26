@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, bn, latin, h, CATEGORIES } from './util.js';
+import { $, bn, latin, h, KINDS } from './util.js';
 
 // রসিদ নম্বর দিয়ে সমস্যার অবস্থা। এডমিন প্যানেলে অবস্থা বদলালে এখানেও বদলায়।
 const STEPS = [
@@ -32,7 +32,7 @@ export const startStatus = () => {
       const day = new Date(p.created_at).toLocaleDateString('bn-BD', { dateStyle: 'long', timeZone: 'Asia/Dhaka' });
       const at = STEPS.findIndex(([key]) => key === p.status);
       out.replaceChildren(
-        h('p', { className: 'ok' }, h('b', {}, STEPS[at][1]), h('br'), `${CATEGORIES[p.category]}, ${bn(p.ward)} নং ওয়ার্ড, ${day}`),
+        h('p', { className: 'ok' }, h('b', {}, STEPS[at][1]), h('br'), `${KINDS[p.category]}, ${bn(p.ward)} নং ওয়ার্ড, ${day}`),
         h('ol', { className: 'steps' }, ...STEPS.map(([, title, text], i) => h('li', { className: i <= at ? 'on' : '' }, title, ...(i === at ? [h('small', {}, text)] : [])))),
       );
     } catch {

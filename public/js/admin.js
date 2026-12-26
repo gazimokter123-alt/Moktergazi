@@ -1,15 +1,17 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, bn, latin, h, shrink, CATEGORIES } from './util.js';
+import { $, bn, latin, h, shrink, CATEGORIES, KINDS } from './util.js';
 import { merge } from './site.js';
 
 const STATUS = { new: 'নতুন', seen: 'দেখা হয়েছে', done: 'সমাধান হয়েছে' };
 const TABS = {
   home: ['এডমিন প্যানেল', 'home'],
   problems: ['জনগণের সমস্যা', 'horn', 'কে কী জানালেন'],
+  ideas: ['মতামত ও পরামর্শ', 'chat', 'মানুষ কী চান'],
   main: ['মূল তথ্য', 'user', 'নাম, ছবি, প্রতীক'],
   bio: ['পরিচিতি', 'flag', 'জীবনবৃত্তান্ত ও ত্যাগ'],
   pledges: ['অঙ্গীকার', 'star', 'কী কী করবেন'],
   gallery: ['ছবি', 'image', 'গ্যালারি ও আন্দোলন'],
+  services: ['নাগরিক সেবা', 'care', 'ভাতা, দুর্যোগ, প্রবাসী'],
   vote: ['ভোট ও যোগাযোগ', 'cal', 'তারিখ, ফোন, ঠিকানা'],
 };
 const icon = (name) => {
@@ -64,6 +66,7 @@ function showLogin() {
 }
 
 let opened = false;
+let ideas = false; // তালিকায় এখন মতামত দেখাচ্ছে কি না
 async function open() {
   $('#login').hidden = true;
   $('#panel').hidden = false;
@@ -103,7 +106,17 @@ $('#logout').addEventListener('click', async (e) => {
 // ঠিকানার # অংশ দিয়ে পাতা বদলায়, তাই ফোনের ব্যাক বোতাম কাজ করে
 const pick = () => {
   const id = Object.hasOwn(TABS, location.hash.slice(1)) ? location.hash.slice(1) : 'home';
-  for (const key of Object.keys(TABS)) $(`#t-${key}`).hidden = key !== id;
+  // সমস্যা ও মতামত একই তালিকা, শুধু ধরন আলাদা
+  const list = id === 'problems' || id === 'ideas';
+  for (const key of Object.keys(TABS)) if (key !== 'ideas') $(`#t-${key}`).hidden = key === 'problems' ? !list : key !== id;
+  if (list && ideas !== (id === 'ideas')) {
+    ideas = !ideas;
+    $('#kind').hidden = ideas;
+    $('#filters').classList.toggle('few', ideas);
+    $('#list').replaceChildren();
+    $('#empty').hidden = $('#more').hidden = true;
+    if (opened) loadProblems(true);
+  }
   $('#bar-home').hidden = id !== 'home';
   $('#bar-page').hidden = id === 'home';
   $('#page-title').textContent = TABS[id][0];
@@ -125,7 +138,11 @@ const paint = (data) => {
 };
 const countNew = async () => {
   try {
-    const { length } = await api('/rest/v1/problems?select=id&status=eq.new&limit=1000');
+    const rows = await api('/rest/v1/problems?select=category&status=eq.new&limit=1000');
+    const { length } = rows.filter((p) => p.category !== 'idea');
+    const fresh = rows.length - length;
+    $('#b-ideas i')?.remove();
+    if (fresh) $('#b-ideas').append(h('i', { title: 'নতুন মতামত' }, bn(fresh)));
     $('#s-new').textContent = $('#n-new').textContent = bn(length);
     $('#n-new').hidden = !length;
   } catch { $('#s-new').textContent = '–'; }
@@ -266,7 +283,7 @@ const saveProblem = async (id, change) => {
 // গ্রুপে অনেকে থাকে, তাই নাম ও ফোন নম্বর দেওয়া হয় না। একই লেখা ইমেইলেও আছে (supabase/functions/notify-problem)।
 const waLink = (p, links = []) => {
   const details = p.details.length > 500 ? `${p.details.slice(0, 500)}…` : p.details;
-  const text = [`*সমস্যা: ${CATEGORIES[p.category]}, ${bn(p.ward)} নং ওয়ার্ড*`, details, ...links.map(([label, url], i) => `${label} ${bn(i + 1)}: ${url}`), `রসিদ ${p.code}`].join('\n\n');
+  const text = [`*${p.category === 'idea' ? '' : 'সমস্যা: '}${KINDS[p.category]}, ${bn(p.ward)} নং ওয়ার্ড*`, details, ...links.map(([label, url], i) => `${label} ${bn(i + 1)}: ${url}`), ...(p.category === 'idea' ? [] : [`রসিদ ${p.code}`])].join('\n\n');
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 };
 const files = (names, urls) => {
@@ -312,14 +329,15 @@ const attach = async (rows, cards) => {
 };
 const card = (p) => {
   const status = h('select', { ariaLabel: 'অবস্থা', className: `state ${p.status}`, onchange: () => { status.className = `state ${status.value}`; saveProblem(p.id, { status: status.value }); } });
-  options(status, STATUS);
+  const idea = p.category === 'idea';
+  options(status, idea ? { ...STATUS, done: 'কাজ হয়েছে' } : STATUS);
   status.value = p.status;
   const note = h('input', { value: p.note ?? '', placeholder: 'নিজের নোট', ariaLabel: 'নোট', maxLength: 1000, onchange: () => saveProblem(p.id, { note: note.value.trim() || null }) });
   const when = new Date(p.created_at).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' });
   const who = h('p', {}, p.name ?? 'নাম দেননি', ' ');
   if (p.phone) who.append(h('a', { href: `tel:${latin(p.phone)}` }, p.phone));
-  return h('article', {}, h('div', { className: 'top' }, h('span', { className: 'bubble' }, icon('horn')), h('div', {}, h('h3', {}, CATEGORIES[p.category]), h('p', { className: 'meta' }, `${bn(p.ward)} নং ওয়ার্ড, ${when}`))),
-    h('p', { className: 'text' }, p.details), who, h('p', { className: 'meta' }, `রসিদ ${p.code}`), h('div', { className: 'duo' }, status, note),
+  return h('article', {}, h('div', { className: 'top' }, h('span', { className: 'bubble' }, icon(idea ? 'chat' : 'horn')), h('div', {}, h('h3', {}, KINDS[p.category]), h('p', { className: 'meta' }, `${bn(p.ward)} নং ওয়ার্ড, ${when}`))),
+    h('p', { className: 'text' }, p.details), who, ...(idea ? [] : [h('p', { className: 'meta' }, `রসিদ ${p.code}`)]), h('div', { className: 'duo' }, status, note),
     h('a', { className: 'btn alt wa', href: waLink(p), target: '_blank', rel: 'noopener' }, icon('l-wa'), 'হোয়াটসঅ্যাপে পাঠান'));
 };
 let offset = 0;
@@ -328,7 +346,9 @@ async function loadProblems(reset) {
   const mine = ++run;
   if (reset) offset = 0;
   const q = new URLSearchParams({ select: '*', order: 'created_at.desc,id', limit: PAGE, offset });
-  for (const k of ['ward', 'category', 'status']) if ($(`#f-${k}`).value) q.set(k, `eq.${$(`#f-${k}`).value}`);
+  const picked = (ideas ? ['ward', 'status'] : ['ward', 'category', 'status']).filter((k) => $(`#f-${k}`).value);
+  q.set('category', ideas ? 'eq.idea' : 'neq.idea');
+  for (const k of picked) q.set(k, `eq.${$(`#f-${k}`).value}`);
   try {
     const rows = await api(`/rest/v1/problems?${q}`);
     if (mine !== run) return;
@@ -339,7 +359,7 @@ async function loadProblems(reset) {
     offset += rows.length;
     $('#more').hidden = rows.length < PAGE;
     $('#empty').hidden = offset > 0;
-    $('#empty').textContent = q.has('ward') || q.has('category') || q.has('status') ? 'এই বাছাইয়ে কোনো সমস্যা নেই।' : 'এখনো কোনো সমস্যা আসেনি।';
+    $('#empty').textContent = picked.length ? 'এই বাছাইয়ে কিছু নেই।' : `এখনো কোনো ${ideas ? 'মতামত' : 'সমস্যা'} আসেনি।`;
   } catch (err) { msg(err.message, true); }
 }
 for (const k of ['ward', 'category', 'status']) $(`#f-${k}`).addEventListener('change', () => loadProblems(true));

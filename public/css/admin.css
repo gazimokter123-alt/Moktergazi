@@ -39,7 +39,7 @@ h1{font-size:26px}h2{font-size:20px}h3{font-size:18px}
 
 .tab:not(#t-home){margin:16px 14px 0}
 form.tab{padding:18px 16px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:var(--shadow)}
-#t-bio{padding:0;border:0;background:none;box-shadow:none}
+#t-bio,#t-services{padding:0;border:0;background:none;box-shadow:none}
 .save{position:sticky;bottom:104px;z-index:3;margin-top:6px;min-height:56px;box-shadow:0 10px 24px -8px #065f4699}
 .group{border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:var(--shadow);padding:0 16px}
 summary{display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer;list-style:none}
@@ -97,3 +97,5 @@ nav i{position:absolute;top:3px;left:calc(50% + 5px);min-width:19px;padding:0 5p
 .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .files img,.files video{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#022c22}.files video{object-fit:contain}.files .link{width:100%}
 .wa .ic{fill:#25d366;stroke:none}
+#tiles a{position:relative}#tiles i{position:absolute;top:14px;right:14px;min-width:26px;padding:0 8px;border-radius:99px;background:var(--red);color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:26px;text-align:center}
+#filters.few{grid-template-columns:repeat(2,minmax(0,1fr))}
