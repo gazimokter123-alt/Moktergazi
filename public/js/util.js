@@ -14,3 +14,12 @@ const date = (iso, more) => new Intl.DateTimeFormat('bn-BD', { day: 'numeric', m
   .format(new Date(`${iso}T12:00:00+06:00`));
 export const longDate = (iso) => date(iso, { weekday: 'long' });
 export const shortDate = (iso) => date(iso);
+
+// ছবি ছোট করে পাঠানো হয়, এতে ছবির ভেতরের লোকেশন তথ্যও বাদ যায়
+export const shrink = async (file, max, type) => {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = h('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok) => c.toBlob(ok, type, 0.86));
+};

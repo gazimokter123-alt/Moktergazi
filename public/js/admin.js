@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, bn, latin, h, CATEGORIES } from './util.js';
+import { $, bn, latin, h, shrink, CATEGORIES } from './util.js';
 import { merge } from './site.js';
 
 const STATUS = { new: 'নতুন', seen: 'দেখা হয়েছে', done: 'সমাধান হয়েছে' };
@@ -214,14 +214,6 @@ for (const form of document.querySelectorAll('[data-save]')) form.addEventListen
   } catch (err) { msg(err.message, true); } finally { btn.disabled = false; }
 });
 
-// ছবি ছোট করে পাঠানো হয়, এতে ছবির ভেতরের লোকেশন তথ্যও বাদ যায়
-const shrink = async (file, max, type) => {
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = h('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((ok) => c.toBlob(ok, type, 0.86));
-};
 const upload = async (file, kind) => {
   const png = kind === 'symbol';
   const blob = await shrink(file, png ? 500 : 1100, png ? 'image/png' : 'image/jpeg').catch(() => { throw new Error('এই ছবি খোলা যায়নি। JPG বা PNG ছবি দিন।'); });
@@ -271,6 +263,45 @@ const saveProblem = async (id, change) => {
     msg('সেভ হয়েছে।');
   } catch (err) { msg(err.message, true); }
 };
+const files = (names, urls) => {
+  const box = h('div', { className: 'files' });
+  for (const name of names) {
+    const src = SUPABASE_URL + '/storage/v1' + urls[name];
+    const drop = h('button', { type: 'button', className: 'link' }, 'মুছুন');
+    const item = h('div', {}, name.endsWith('.jpg')
+      ? h('a', { href: src, target: '_blank', rel: 'noopener' }, h('img', { src, alt: 'সমস্যার ছবি', loading: 'lazy' }))
+      : h('video', { src, controls: true, preload: 'metadata', playsInline: true }), drop);
+    // মুছলে আর ফেরে না, তাই দুইবার চাপতে হয়
+    drop.addEventListener('click', async () => {
+      if (!drop.dataset.sure) {
+        drop.dataset.sure = 1;
+        drop.textContent = 'নিশ্চিত? আবার চাপুন';
+        setTimeout(() => { delete drop.dataset.sure; drop.textContent = 'মুছুন'; }, 4000);
+        return;
+      }
+      drop.disabled = true;
+      try {
+        const gone = await api('/storage/v1/object/problems', { method: 'DELETE', body: JSON.stringify({ prefixes: [name] }) });
+        if (!gone.length) throw new Error('ফাইলটি মোছা যায়নি। আবার চেষ্টা করুন।');
+        item.remove();
+        msg('ফাইল মুছে গেছে।');
+      } catch (err) { drop.disabled = false; msg(err.message, true); }
+    });
+    box.append(item);
+  }
+  return box;
+};
+// ফাইল গোপন জায়গায় থাকে, তাই প্রতিবার অল্প সময়ের লিংক নিতে হয়
+const attach = async (rows, cards) => {
+  const names = (await rpc('problem_files', { p_keys: rows.map((p) => p.files_key) })).map((f) => f.name);
+  if (!names.length) return;
+  const signed = await api('/storage/v1/object/sign/problems', { method: 'POST', body: JSON.stringify({ expiresIn: 21600, paths: names }) });
+  const urls = Object.fromEntries(signed.map((s) => [s.path, s.signedURL]));
+  rows.forEach((p, i) => {
+    const own = names.filter((name) => name.startsWith(`${p.files_key}/`) && urls[name]);
+    if (own.length) $('.text', cards[i]).after(files(own, urls));
+  });
+};
 const card = (p) => {
   const status = h('select', { ariaLabel: 'অবস্থা', className: `state ${p.status}`, onchange: () => { status.className = `state ${status.value}`; saveProblem(p.id, { status: status.value }); } });
   options(status, STATUS);
@@ -293,7 +324,9 @@ async function loadProblems(reset) {
     const rows = await api(`/rest/v1/problems?${q}`);
     if (mine !== run) return;
     if (reset) $('#list').replaceChildren();
-    $('#list').append(...rows.map(card));
+    const cards = rows.map(card);
+    $('#list').append(...cards);
+    if (rows.length) attach(rows, cards).catch(() => msg('ছবি ও ভিডিও আনা যায়নি। পাতাটি আবার খুলুন।', true));
     offset += rows.length;
     $('#more').hidden = rows.length < PAGE;
     $('#empty').hidden = offset > 0;

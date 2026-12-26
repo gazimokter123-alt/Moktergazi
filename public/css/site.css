@@ -174,4 +174,8 @@ nav [aria-current]{background:var(--em0);color:var(--em7)}nav .mid[aria-current]
 #frame-tools label{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:8px;margin-top:8px;font-weight:600}#frame-tools label span:last-child{text-align:right}#frame-tools input{width:100%;height:40px;margin:0;padding:0;accent-color:var(--em7)}
 #frame-tools input:disabled{opacity:.4}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#p-pick{position:relative;width:100%}#p-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}#p-pick:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.thumbs:empty{display:none}
+.thumbs div{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:14px;background:#d1fae5;color:var(--em7);font-size:12.5px;text-align:center;overflow:hidden}
+.thumbs img{width:100%;height:100%;object-fit:cover}.thumbs button{position:absolute;top:0;right:0;width:36px;height:36px;padding:0;border:0;border-radius:0 0 0 14px;background:#022c22cc;color:#fff;cursor:pointer}.thumbs button .ic{width:18px;height:18px}
 @media print{html,body{height:100%;overflow:hidden}body *{visibility:hidden}#slip-img{visibility:visible;position:fixed;inset:0 auto auto 0;width:140mm;box-shadow:none}}

@@ -4,6 +4,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { $, bn, latin, h, CATEGORIES, longDate, shortDate } from './util.js';
 import { drawSlip } from './slip.js';
 import { startFrame } from './frame.js';
+import { startProblem } from './problem.js';
 
 const { site, state, published } = await loadSite();
 document.body.classList.remove('loading');
@@ -311,35 +312,4 @@ $('#find-form').addEventListener('submit', async (e) => {
 startFrame(site);
 $('#slip-print').addEventListener('click', () => window.print());
 
-// সমস্যা জানান
-const form = $('#problem-form');
-const out = $('#problem-result');
-const say = (text, ok = false) => { out.textContent = text; out.className = `full ${ok ? 'ok' : 'bad'}`; out.hidden = false; };
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const f = Object.fromEntries(new FormData(form));
-  if (f.website) return; // বট
-  if (!f.ward || !f.category) return say('ওয়ার্ড ও সমস্যার ধরন বেছে নিন।');
-  const phone = latin(f.phone).replace(/[\s-]/g, '').replace(/^\+?88(?=01)/, '');
-  if (f.details.trim().length < 10) return say('সমস্যাটি আরেকটু খুলে লিখুন।');
-  if (phone && !/^01[3-9]\d{8}$/.test(phone)) return say('মোবাইল নম্বরটি ঠিক নেই। ১১ সংখ্যার নম্বর দিন, অথবা ঘরটি খালি রাখুন।');
-  const btn = $('button', form);
-  btn.disabled = true;
-  btn.textContent = 'পাঠানো হচ্ছে…';
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_problem`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_ward: +f.ward, p_category: f.category, p_details: f.details, p_name: f.name, p_phone: phone }),
-    });
-    const body = await res.json();
-    if (!res.ok) throw new Error(body.message);
-    form.reset();
-    say(`আপনার সমস্যা পৌঁছেছে। রসিদ নম্বর: ${body}`, true);
-  } catch (err) {
-    say(err.message === 'too_many' ? 'এই মুহূর্তে অনেক বার্তা এসেছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।' : 'পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, আপনার লেখা মুছে যায়নি।');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'সমস্যা পাঠান';
-  }
-});
+startProblem();
