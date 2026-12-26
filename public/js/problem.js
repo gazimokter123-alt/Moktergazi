@@ -81,7 +81,11 @@ export const startProblem = () => {
   });
 
   const finish = () => {
-    const { code } = waiting;
+    const { code, key } = waiting;
+    // এডমিনকে ইমেইল। না গেলে সার্ভার নিজেই ১৫ মিনিট পর পাঠায়, তাই উত্তরের অপেক্ষা নেই
+    fetch(`${SUPABASE_URL}/functions/v1/notify-problem`, {
+      method: 'POST', keepalive: true, headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ key }),
+    }).catch(() => {});
     waiting = null;
     files = [];
     form.reset();

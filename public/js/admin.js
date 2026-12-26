@@ -263,6 +263,12 @@ const saveProblem = async (id, change) => {
     msg('সেভ হয়েছে।');
   } catch (err) { msg(err.message, true); }
 };
+// গ্রুপে অনেকে থাকে, তাই নাম ও ফোন নম্বর দেওয়া হয় না। একই লেখা ইমেইলেও আছে (supabase/functions/notify-problem)।
+const waLink = (p, links = []) => {
+  const details = p.details.length > 500 ? `${p.details.slice(0, 500)}…` : p.details;
+  const text = [`*সমস্যা: ${CATEGORIES[p.category]}, ${bn(p.ward)} নং ওয়ার্ড*`, details, ...links.map(([label, url], i) => `${label} ${bn(i + 1)}: ${url}`), `রসিদ ${p.code}`].join('\n\n');
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+};
 const files = (names, urls) => {
   const box = h('div', { className: 'files' });
   for (const name of names) {
@@ -291,15 +297,17 @@ const files = (names, urls) => {
   }
   return box;
 };
-// ফাইল গোপন জায়গায় থাকে, তাই প্রতিবার অল্প সময়ের লিংক নিতে হয়
+// ফাইল গোপন জায়গায় থাকে, তাই প্রতিবার ৭ দিনের লিংক নিতে হয়
 const attach = async (rows, cards) => {
   const names = (await rpc('problem_files', { p_keys: rows.map((p) => p.files_key) })).map((f) => f.name);
   if (!names.length) return;
-  const signed = await api('/storage/v1/object/sign/problems', { method: 'POST', body: JSON.stringify({ expiresIn: 21600, paths: names }) });
+  const signed = await api('/storage/v1/object/sign/problems', { method: 'POST', body: JSON.stringify({ expiresIn: 604800, paths: names }) });
   const urls = Object.fromEntries(signed.map((s) => [s.path, s.signedURL]));
   rows.forEach((p, i) => {
     const own = names.filter((name) => name.startsWith(`${p.files_key}/`) && urls[name]);
-    if (own.length) $('.text', cards[i]).after(files(own, urls));
+    if (!own.length) return;
+    $('.text', cards[i]).after(files(own, urls));
+    $('.wa', cards[i]).href = waLink(p, own.map((name) => [name.endsWith('.jpg') ? 'ছবি' : 'ভিডিও', SUPABASE_URL + '/storage/v1' + urls[name]]));
   });
 };
 const card = (p) => {
@@ -311,7 +319,8 @@ const card = (p) => {
   const who = h('p', {}, p.name ?? 'নাম দেননি', ' ');
   if (p.phone) who.append(h('a', { href: `tel:${latin(p.phone)}` }, p.phone));
   return h('article', {}, h('div', { className: 'top' }, h('span', { className: 'bubble' }, icon('horn')), h('div', {}, h('h3', {}, CATEGORIES[p.category]), h('p', { className: 'meta' }, `${bn(p.ward)} নং ওয়ার্ড, ${when}`))),
-    h('p', { className: 'text' }, p.details), who, h('p', { className: 'meta' }, `রসিদ ${p.code}`), h('div', { className: 'duo' }, status, note));
+    h('p', { className: 'text' }, p.details), who, h('p', { className: 'meta' }, `রসিদ ${p.code}`), h('div', { className: 'duo' }, status, note),
+    h('a', { className: 'btn alt wa', href: waLink(p), target: '_blank', rel: 'noopener' }, icon('l-wa'), 'হোয়াটসঅ্যাপে পাঠান'));
 };
 let offset = 0;
 let run = 0;
