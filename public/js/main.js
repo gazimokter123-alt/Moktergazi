@@ -79,7 +79,7 @@ if (shots.length > 4) {
 
 // ভিডিও চাপলে তবেই ফেসবুক থেকে আনা হয়, যাতে পাতা হালকা থাকে
 const videos = site.videos.map(([title, link]) => [title, video(link ?? '')]).filter(([, v]) => v);
-$('#videos').append(...videos.map(([title, v]) => {
+const clip = ([title, v]) => {
   const play = h(v.embed ? 'button' : 'a', { className: 'play', ariaLabel: `${title || 'ভিডিও'} চালান`, ...(v.embed ? { type: 'button' } : { href: v.href, target: '_blank', rel: 'noopener' }) }, h('span', {}, icon('play')));
   const box = h('div', { className: v.tall ? 'screen tall' : 'screen' }, play);
   if (v.embed) play.addEventListener('click', () => {
@@ -88,8 +88,13 @@ $('#videos').append(...videos.map(([title, v]) => {
     box.replaceChildren(frame);
     frame.focus();
   });
+  // অন্য পাতায় গেলে ভিডিও বন্ধ হয়
+  addEventListener('hashchange', () => box.replaceChildren(play));
   return h('div', { className: 'card' }, ...(title ? [h('b', {}, title)] : []), box, h('a', { className: 'btn alt', href: v.href, target: '_blank', rel: 'noopener' }, icon('video'), v.site));
-}));
+};
+$('#videos').append(...videos.map(clip));
+$('#video-first').append(...videos.slice(0, 1).map(clip));
+$('#video-more').hidden = videos.length < 2;
 
 // প্রকাশিত সাইটে খালি বা নমুনা অংশ দেখানো হয় না
 const has = {
@@ -150,6 +155,9 @@ show(false);
 $('#more').addEventListener('click', () => sheet.showModal());
 $('#sheet-close').addEventListener('click', () => sheet.close());
 sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('a')) sheet.close(); });
+
+// হোমের "আরও দেখুন" গ্যালারি পাতার ভিডিও অংশে নিয়ে যায়
+$('#video-more').addEventListener('click', () => addEventListener('hashchange', () => $('#videos').parentElement.scrollIntoView(), { once: true }));
 
 for (const btn of document.querySelectorAll('[data-share]')) btn.addEventListener('click', async () => {
   const url = location.origin + location.pathname;
