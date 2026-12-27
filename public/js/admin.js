@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, bn, latin, h, shrink, CATEGORIES, KINDS } from './util.js';
+import { $, bn, latin, h, shrink, CATEGORIES, KINDS, video } from './util.js';
 import { merge } from './site.js';
 
 const STATUS = { new: 'নতুন', seen: 'দেখা হয়েছে', done: 'সমাধান হয়েছে' };
@@ -181,9 +181,10 @@ const showPic = (key, url) => {
 };
 const addRow = (box, [first, second] = ['', '']) => {
   const pledge = box.dataset.rows === 'pledges';
+  const clip = box.dataset.rows === 'videos';
   const row = h('div', { className: 'row' },
-    h('input', { value: first ?? '', maxLength: 80, placeholder: pledge ? 'শিরোনাম' : 'বিষয়, যেমন: শিক্ষা', ariaLabel: pledge ? 'শিরোনাম' : 'বিষয়' }),
-    h('textarea', { value: second ?? '', rows: pledge ? 5 : 2, maxLength: 1500, placeholder: pledge ? 'অঙ্গীকারের বিবরণ' : 'তথ্য লিখুন', ariaLabel: 'বিবরণ' }),
+    h('input', { value: first ?? '', maxLength: 80, placeholder: clip ? 'ভিডিওর শিরোনাম' : pledge ? 'শিরোনাম' : 'বিষয়, যেমন: শিক্ষা', ariaLabel: pledge || clip ? 'শিরোনাম' : 'বিষয়' }),
+    h('textarea', { value: second ?? '', rows: pledge ? 5 : 2, maxLength: 1500, placeholder: clip ? 'https:// দিয়ে শুরু ভিডিওর লিংক' : pledge ? 'অঙ্গীকারের বিবরণ' : 'তথ্য লিখুন', ariaLabel: clip ? 'ভিডিওর লিংক' : 'বিবরণ' }),
     h('div', {},
       h('button', { type: 'button', className: 'link', onclick: () => { if (row.previousElementSibling?.className === 'row') row.previousElementSibling.before(row); } }, 'উপরে নিন'),
       h('button', { type: 'button', className: 'link', onclick: () => row.remove() }, 'মুছুন')));
@@ -219,6 +220,7 @@ for (const form of document.querySelectorAll('[data-save]')) form.addEventListen
   for (const box of form.querySelectorAll('[data-rows]'))
     patch[box.dataset.rows] = [...box.querySelectorAll('.row')]
       .map((r) => [$('input', r).value.trim(), $('textarea', r).value.trim()]).filter(([a, b]) => a || b);
+  if (patch.videos?.some(([, link]) => !video(link))) return msg('ভিডিওর লিংক ঠিক নেই। ফেসবুক বা ইউটিউবের লিংক দিন।', true);
   for (const box of form.querySelectorAll('[data-shots]')) patch[box.dataset.shots] = [...box.querySelectorAll('img')].map((img) => img.src);
   if (form.id === 't-main') Object.assign(patch, pics);
   const btn = $('button.full', form);

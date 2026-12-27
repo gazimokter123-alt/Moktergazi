@@ -1,7 +1,7 @@
 import { developer } from './content.js';
 import { loadSite } from './site.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, bn, latin, h, CATEGORIES, longDate, shortDate } from './util.js';
+import { $, bn, latin, h, CATEGORIES, longDate, shortDate, video } from './util.js';
 import { drawSlip } from './slip.js';
 import { startFrame } from './frame.js';
 import { startProblem } from './problem.js';
@@ -77,6 +77,20 @@ if (shots.length > 4) {
   last.append(h('b', {}, 'আরও দেখুন', h('small', {}, `মোট ${bn(shots.length)}টি ছবি`)));
 }
 
+// ভিডিও চাপলে তবেই ফেসবুক থেকে আনা হয়, যাতে পাতা হালকা থাকে
+const videos = site.videos.map(([title, link]) => [title, video(link ?? '')]).filter(([, v]) => v);
+$('#videos').append(...videos.map(([title, v]) => {
+  const play = h('button', { type: 'button', className: 'play', ariaLabel: `${title || 'ভিডিও'} চালান` }, h('span', {}, icon('play')));
+  const box = h('div', { className: v.tall ? 'screen tall' : 'screen' }, play);
+  play.addEventListener('click', () => {
+    const size = `&width=${box.clientWidth}&height=${box.clientHeight}`;
+    const frame = h('iframe', { src: v.embed + (v.embed.includes('facebook') ? size : ''), title: title || 'ভিডিও', allowFullscreen: true, allow: 'autoplay; encrypted-media; picture-in-picture; web-share' });
+    box.replaceChildren(frame);
+    frame.focus();
+  });
+  return h('div', { className: 'card' }, ...(title ? [h('b', {}, title)] : []), box, h('a', { className: 'btn alt', href: v.href, target: '_blank', rel: 'noopener' }, icon('video'), v.site));
+}));
+
 // প্রকাশিত সাইটে খালি বা নমুনা অংশ দেখানো হয় না
 const has = {
   developer: true,
@@ -91,7 +105,9 @@ const has = {
   abroad: site.abroad.length,
   date: site.hasDate,
   pledges: site.hasPledges && site.pledges.length,
-  gallery: shots.length,
+  gallery: shots.length || videos.length,
+  shots: shots.length,
+  videos: videos.length,
   strugglePhotos: site.strugglePhotos.length,
   struggle: site.struggle.some(([, text]) => text) || site.strugglePhotos.length,
   slip: true,

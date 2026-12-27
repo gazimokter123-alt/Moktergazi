@@ -15,6 +15,7 @@ export const site = {
   pledgeIntro: null,
   pledgeClose: null,
   gallery: [], // ছবির ঠিকানা
+  videos: [], // [শিরোনাম, ফেসবুক বা ইউটিউবের লিংক]
 
   // ভোটের দিন, বাংলাদেশ সময়। এটি নমুনা, প্যানেল থেকে আসল তারিখ বসে।
   electionDate: '2027-02-04',
