@@ -60,6 +60,7 @@ const letter = ([title, text, src, note]) => h('div', { className: 'card letter'
   h('a', { href: src, target: '_blank', rel: 'noopener', ariaLabel: `${title}, চিঠি বড় করে দেখুন` }, h('img', { src, alt: title, loading: 'lazy' })), h('small', {}, `${note} ছবিতে চাপলে বড় হবে।`));
 $('#effort-list').append(...site.efforts.map(letter));
 $('#effort-first').append(...site.efforts.slice(0, 1).map(letter));
+$('#effort-more').hidden = site.efforts.length < 2;
 const pledges = site.pledges.map(([title, text]) => [title, text.split('\n').map((line) => line.trim()).filter(Boolean)]);
 $('#pledge-list').append(...pledges.map(([title, lines], i) => h('details', { className: 'fold', open: i === 0 },
   h('summary', {}, h('span', { className: 'bubble' }, bn(i + 1)), h('span', {}, h('b', {}, title)), icon('down')),
