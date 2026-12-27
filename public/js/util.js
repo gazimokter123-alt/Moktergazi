@@ -17,15 +17,17 @@ export const mobile = (text) => {
   const phone = latin(text).replace(/[\s-]/g, '').replace(/^\+?88(?=01)/, '');
   return !phone || /^01[3-9]\d{8}$/.test(phone) ? phone : null;
 };
-// ফেসবুক বা ইউটিউবের লিংক থেকে সাইটের ভেতরে চালানোর ঠিকানা। অন্য কোনো লিংক হলে null
+// ফেসবুক বা ইউটিউবের লিংক থেকে সাইটের ভেতরে চালানোর ঠিকানা। অন্য কোনো লিংক হলে null।
+// ফেসবুক /share/ লিংক সাইটের ভেতরে চালাতে দেয় না, তাই সেগুলোর embed নেই, চাপলে ফেসবুকে খোলে
 export const video = (link) => {
   let u;
   try { u = new URL(link.trim()); } catch { return null; }
   if (u.protocol !== 'https:') return null;
   const host = u.hostname.replace(/^(www|m|web|mobile)\./, '');
   if (host === 'facebook.com' || host === 'fb.watch') {
-    const href = host === 'fb.watch' ? u.href : `https://www.facebook.com${u.pathname}${u.searchParams.has('v') ? `?v=${encodeURIComponent(u.searchParams.get('v'))}` : ''}`;
-    return { href: u.href, site: 'ফেসবুকে দেখুন', tall: /^\/(reel|share\/r)\//.test(u.pathname), embed: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&autoplay=true` };
+    const href = `https://www.facebook.com${u.pathname}${u.searchParams.has('v') ? `?v=${encodeURIComponent(u.searchParams.get('v'))}` : ''}`;
+    const short = host === 'fb.watch' || u.pathname.startsWith('/share/');
+    return { href: u.href, site: 'ফেসবুকে দেখুন', tall: u.pathname.startsWith('/reel/'), embed: short ? null : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&autoplay=true` };
   }
   const id = host === 'youtu.be' ? u.pathname.slice(1) : host === 'youtube.com' ? u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1] : null;
   return /^[\w-]{11}$/.test(id ?? '') ? { href: u.href, site: 'ইউটিউবে দেখুন', tall: u.pathname.startsWith('/shorts/'), embed: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1` } : null;

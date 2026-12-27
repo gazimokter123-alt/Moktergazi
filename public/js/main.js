@@ -80,9 +80,9 @@ if (shots.length > 4) {
 // ভিডিও চাপলে তবেই ফেসবুক থেকে আনা হয়, যাতে পাতা হালকা থাকে
 const videos = site.videos.map(([title, link]) => [title, video(link ?? '')]).filter(([, v]) => v);
 $('#videos').append(...videos.map(([title, v]) => {
-  const play = h('button', { type: 'button', className: 'play', ariaLabel: `${title || 'ভিডিও'} চালান` }, h('span', {}, icon('play')));
+  const play = h(v.embed ? 'button' : 'a', { className: 'play', ariaLabel: `${title || 'ভিডিও'} চালান`, ...(v.embed ? { type: 'button' } : { href: v.href, target: '_blank', rel: 'noopener' }) }, h('span', {}, icon('play')));
   const box = h('div', { className: v.tall ? 'screen tall' : 'screen' }, play);
-  play.addEventListener('click', () => {
+  if (v.embed) play.addEventListener('click', () => {
     const size = `&width=${box.clientWidth}&height=${box.clientHeight}`;
     const frame = h('iframe', { src: v.embed + (v.embed.includes('facebook') ? size : ''), title: title || 'ভিডিও', allowFullscreen: true, allow: 'autoplay; encrypted-media; picture-in-picture; web-share' });
     box.replaceChildren(frame);
