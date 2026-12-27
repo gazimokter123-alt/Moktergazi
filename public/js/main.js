@@ -56,6 +56,8 @@ for (const group of ['personal', 'political', 'social']) {
 $('#struggle-list').append(...site.struggle.filter(([, text]) => text).map(([title, text], i) => h('details', { className: 'fold', open: i === 0 },
   h('summary', {}, h('span', { className: 'bubble' }, bn(i + 1)), h('span', {}, h('b', {}, title)), icon('down')),
   h('p', { className: 'story' }, text))));
+$('#effort-list').append(...site.efforts.map(([title, text, src, note]) => h('div', { className: 'card letter' }, h('h2', {}, title), h('p', {}, text),
+  h('a', { href: src, target: '_blank', rel: 'noopener', ariaLabel: `${title}, চিঠি বড় করে দেখুন` }, h('img', { src, alt: title, loading: 'lazy' })), h('small', {}, `${note} ছবিতে চাপলে বড় হবে।`))));
 const pledges = site.pledges.map(([title, text]) => [title, text.split('\n').map((line) => line.trim()).filter(Boolean)]);
 $('#pledge-list').append(...pledges.map(([title, lines], i) => h('details', { className: 'fold', open: i === 0 },
   h('summary', {}, h('span', { className: 'bubble' }, bn(i + 1)), h('span', {}, h('b', {}, title)), icon('down')),
@@ -114,6 +116,7 @@ const has = {
   shots: shots.length,
   videos: videos.length,
   strugglePhotos: site.strugglePhotos.length,
+  efforts: site.efforts.length,
   struggle: site.struggle.some(([, text]) => text) || site.strugglePhotos.length,
   slip: true,
   guide: true,
